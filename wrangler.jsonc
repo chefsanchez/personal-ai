@@ -14,8 +14,8 @@
     {
       "binding": "DB",
       "database_name": "personal-ai-v2",
-      // Wird beim ersten Deploy durch die echte ID ersetzt (siehe docs/BETRIEB.md).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // ID der D1-Datenbank personal-ai-v2 (im Cloudflare-Dashboard angelegt).
+      "database_id": "3f9e7050-772f-49fb-8fe8-634e6090230b",
       "migrations_dir": "migrations"
     }
   ],

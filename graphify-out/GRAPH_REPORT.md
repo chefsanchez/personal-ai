@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e48b35ba`
+- Built from commit: `7e028b0d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,22 +50,22 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Icon()` - 24 edges
 2. `api()` - 21 edges
-3. `Chat()` - 19 edges
-4. `MeScreen()` - 19 edges
-5. `HttpError` - 19 edges
+3. `HttpError` - 19 edges
+4. `Chat()` - 19 edges
+5. `MeScreen()` - 19 edges
 6. `App()` - 18 edges
-7. `scripts` - 17 edges
-8. `StudentBridge` - 17 edges
-9. `toast()` - 14 edges
-10. `ErrorNotice()` - 14 edges
+7. `StudentBridge` - 17 edges
+8. `scripts` - 17 edges
+9. `ErrorNotice()` - 14 edges
+10. `toast()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Ablauf einer Chat-Nachricht` --references--> `route()`  [INFERRED]
   docs/ARCHITEKTUR.md → src/worker/ai/router.ts
-- `Oberfläche` --references--> `FrameBuffer`  [INFERRED]
-  docs/ARCHITEKTUR.md → src/web/lib/stream-buffer.ts
 - `Ausführung des Schülers` --references--> `StudentBridge`  [INFERRED]
   docs/v2/PLAN.md → src/worker/bridge/student-bridge.ts
+- `Oberfläche` --references--> `FrameBuffer`  [INFERRED]
+  docs/ARCHITEKTUR.md → src/web/lib/stream-buffer.ts
 - `Ordner` --references--> `StudentBridge`  [INFERRED]
   docs/ARCHITEKTUR.md → src/worker/bridge/student-bridge.ts
 - `Harness` --calls--> `createApp()`  [EXTRACTED]
