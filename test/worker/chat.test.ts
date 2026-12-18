@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { harness, openAiStream, parseEvents, resetDb, seedUser, testEnv } from './helpers';
 
 // Eigener Server mit fester Adresse (ohne Guthaben, ohne Aufwachen).
+/** Stunden, nach denen das Modal-Monatsbudget (30 $ + 11 $) sicher erreicht ist. */
+const MODAL_FULL = 19 * 3600;
 const withStudent = () => testEnv({ STUDENT_URL: 'https://student.test', STUDENT_HOSTING: 'self' });
 
 function textOf(events: ReturnType<typeof parseEvents>): string {
@@ -74,15 +76,15 @@ describe('Chat mit Schüler und Lehrer', () => {
     const modal = testEnv({ STUDENT_URL: 'https://student.test', STUDENT_HOSTING: 'modal' });
     const h = harness({ env: modal });
     const user = await seedUser('Anna');
-    // 30 $ * 0,9 = 27 $ bei 1,99 $/h ≈ 13,6 h → 14 h gebucht
-    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(new Date().toISOString().slice(0, 10), 14 * 3600).run();
+    // 30 $ geschenkt + 11 $ selbst = 41 $, Stopp bei 41 $ − 4,10 $ ≈ 36,90 $; bei 1,99 $/h ≈ 18,5 h → 19 h gebucht
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(new Date().toISOString().slice(0, 10), MODAL_FULL).run();
     const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
     expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'teacher', reason: 'budget' });
     expect(h.studentCalls).toHaveLength(0);
 
     const status = (await (await h.request('/api/status', { cookie: user.cookie })).json()) as { student: { blocked: boolean }; budget: { applies: boolean } };
     expect(status.student.blocked).toBe(true);
-    expect(status.budget.applies).toBe(true);
+    expect(status.budget).toMatchObject({ applies: true, limitUsd: 41, freeUsd: 30, extraUsd: 11, stopUsd: 36.9 });
   });
 
   it('meldet auf Modal das Aufwachen, solange unser Modell schläft', async () => {
@@ -201,7 +203,7 @@ describe('Reserve auf RunPod', () => {
   it('springt ein, wenn das Modal-Guthaben des Monats aufgebraucht ist', async () => {
     const h = harness({ env: withReserve(), student: reserveReply });
     const user = await seedUser('Anna');
-    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), 14 * 3600).run();
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), MODAL_FULL).run();
 
     const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
     expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'student', reason: 'reserve', label: 'Unser Modell · Reserve' });
@@ -218,7 +220,7 @@ describe('Reserve auf RunPod', () => {
 
     // Gebucht wird auf das Reserve-Konto, nicht auf Modal.
     const row = await env.DB.prepare('SELECT gpu_seconds, reserve_seconds, reserve_calls FROM budget_daily').first<{ gpu_seconds: number; reserve_seconds: number; reserve_calls: number }>();
-    expect(row?.gpu_seconds).toBe(14 * 3600);
+    expect(row?.gpu_seconds).toBe(MODAL_FULL);
     expect(row?.reserve_seconds).toBeGreaterThan(0);
     expect(row?.reserve_calls).toBe(1);
 
@@ -248,7 +250,7 @@ describe('Reserve auf RunPod', () => {
     const user = await seedUser('Anna');
     // 20 $ * 0,9 = 18 $ bei 2,99 $/h ≈ 6 h → 7 h gebucht; Modal ebenfalls voll.
     await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds, reserve_seconds) VALUES (?, ?, ?)').bind('2026-01-15', 0, 7 * 3600).run();
-    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), 14 * 3600).run();
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), MODAL_FULL).run();
 
     const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
     expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'teacher', reason: 'budget' });

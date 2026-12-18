@@ -3,8 +3,8 @@
 ## Kostenschutz – zuerst
 
 - **Cloudflare im Free Plan ohne Zahlungsmethode.** Überschrittene Grenzen führen dann nur zu Ablehnungen, nie zu Rechnungen. Workers AI ist auf 10.000 Neurons pro Tag begrenzt. Die App teilt sie selbst noch einmal ein (`TEACHER_DAILY_NEURONS`, `DAILY_TEACHER_LIMIT`).
-- **Modal:** Starter-Plan ohne Karte. Dazu kommen der Guthaben-Wächter im Worker (Stopp bei 90 % des Monatsguthabens) und `max_containers=1`.
-- **RunPod-Reserve:** nur das vorhandene Guthaben, **automatische Aufladung aus**. Die App hört bei 90 % von `RESERVE_BUDGET_USD` auf und weckt die Reserve nie auf Vorrat. Details: [`RESERVE-RUNPOD.md`](RESERVE-RUNPOD.md).
+- **Modal:** 30 $ Gratis-Guthaben pro Monat plus höchstens 11 $ (≈ 10 €) selbst bezahlt. Das **Spend Limit in Modal** (11 $) ist die harte Grenze; der Guthaben-Wächter im Worker hört schon vorher auf. Dazu `max_containers=1`.
+- **RunPod-Reserve:** derzeit aus (`RESERVE_BUDGET_USD = 0`). Falls sie je genutzt wird: nur mit vorhandenem Guthaben, automatische Aufladung aus. Details: [`RESERVE-RUNPOD.md`](RESERVE-RUNPOD.md).
 - **Eigener Rechner** (optional): Es fallen keine Cloud-Kosten an, nur Strom.
 - Es gibt keine kostenpflichtigen Bibliotheken, keine weiteren Anbieter und keine Analyse-Dienste.
 
@@ -42,7 +42,7 @@ Voraussetzung: `npx wrangler login`, oder ein API-Token mit „Edit Cloudflare W
 
 5. Die angezeigte Adresse (`https://personal-ai.<konto>.workers.dev`) öffnen, den Einrichtungscode eingeben und einen Passkey anlegen. Danach bist du Betreiber.
 
-6. Unser Modell anschließen: [`../modal/README.md`](../modal/README.md), dann die Reserve: [`RESERVE-RUNPOD.md`](RESERVE-RUNPOD.md).
+6. Unser Modell anschließen: [`../modal/README.md`](../modal/README.md).
 
 Zufallswerte für die Secrets erzeugst du zum Beispiel so:
 
@@ -62,15 +62,17 @@ Secrets nie in den Chat, in Screenshots oder ins Repository. `.dev.vars` und `se
 | `DAILY_MESSAGE_LIMIT` | `200` | Nachrichten pro Person und Tag |
 | `DAILY_TEACHER_LIMIT` | `20` | Lehrer-Antworten pro Person und Tag |
 | `TEACHER_DAILY_NEURONS` | `8000` | Anteil der 10.000 Gratis-Neurons für den Lehrer |
-| `MODAL_MONTHLY_BUDGET_USD`, `BUDGET_STOP_RATIO`, `STUDENT_GPU_USD_PER_HOUR` | `30`, `0.9`, `1.99` | Guthaben-Wächter, nur bei `modal` |
+| `MODAL_MONTHLY_BUDGET_USD` | `30` | Gratis-Guthaben von Modal pro Monat |
+| `MODAL_EXTRA_USD` | `11` | Was du selbst pro Monat höchstens zahlst (≈ 10 €). Gleicher Wert wie das Spend Limit in Modal. |
+| `BUDGET_STOP_RATIO`, `STUDENT_GPU_USD_PER_HOUR` | `0.9`, `1.99` | Sicherheitsabstand und Preis für die Schätzung |
 | `STUDENT_IDLE_SECONDS`, `STUDENT_BOOT_SECONDS` | `300`, `120` | Schlaf- und Aufwachzeiten, nur bei `modal` |
-| `RESERVE_BUDGET_USD` | `0` | Wie viel des RunPod-Guthabens insgesamt verbraucht werden darf; `0` = Reserve aus |
+| `RESERVE_BUDGET_USD` | `0` | RunPod-Reserve, derzeit aus; Betrag = wie viel des RunPod-Guthabens insgesamt verbraucht werden darf |
 | `RESERVE_GPU_USD_PER_HOUR`, `RESERVE_IDLE_SECONDS`, `RESERVE_BOOT_SECONDS` | `2.99`, `60`, `120` | Schätzung der RunPod-Kosten |
 | `RESERVE_MODEL`, `RESERVE_LABEL` | `qwen3.6-27b`, `Unser Modell · Reserve` | Modellname auf RunPod, Etikett unter der Antwort |
 
 Secrets für unser Modell:
 - `STUDENT_URL`: Adresse von Modal (oder eines eigenen Servers mit Domain). Ohne diese Adresse läuft bei `self` alles über die Brücke.
-- `RESERVE_URL`, `RESERVE_KEY`: Adresse und API-Schlüssel des RunPod-Endpoints.
+- `RESERVE_URL`, `RESERVE_KEY`: nur für die (derzeit ausgeschaltete) RunPod-Reserve.
 
 ## Updates
 

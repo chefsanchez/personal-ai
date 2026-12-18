@@ -68,7 +68,9 @@ statusRoutes.get('/status', async (c) => {
       applies: budget.applies,
       usedUsd: round(budget.usedUsd),
       limitUsd: budget.limitUsd,
-      stopUsd: budget.stopUsd,
+      freeUsd: budget.freeUsd,
+      extraUsd: budget.extraUsd,
+      stopUsd: round(budget.stopUsd),
       ratio: budget.ratio,
     },
     reserve: reserveTarget.base

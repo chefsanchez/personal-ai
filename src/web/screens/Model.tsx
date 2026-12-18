@@ -58,11 +58,12 @@ export function Model({ status }: { status: StatusResponse | null }) {
             {status.budget.applies && (
               <section class="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <h2 class="section-title" style={{ margin: 0 }}>
-                  Modal-Guthaben diesen Monat
+                  Modal diesen Monat
                 </h2>
                 <Meter value={status.budget.ratio} label="Verbrauchtes Guthaben" />
                 <span class="muted" style={{ fontSize: '14px' }}>
-                  {status.budget.usedUsd.toFixed(2)} $ von {status.budget.limitUsd} $ (geschenkt) · ab {status.budget.stopUsd.toFixed(0)} $ übernimmt{' '}
+                  {status.budget.usedUsd.toFixed(2)} $ von {status.budget.limitUsd} $ ({status.budget.freeUsd} $ geschenkt
+                  {status.budget.extraUsd > 0 ? ` + ${status.budget.extraUsd} $ von dir` : ''}) · ab {status.budget.stopUsd.toFixed(0)} $ übernimmt{' '}
                   {status.reserve && !status.reserve.blocked ? 'die Reserve' : 'der Lehrer'}
                 </span>
               </section>

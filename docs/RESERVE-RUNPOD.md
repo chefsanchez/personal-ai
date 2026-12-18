@@ -1,4 +1,6 @@
-# Reserve auf RunPod
+# Reserve auf RunPod (derzeit nicht genutzt)
+
+> **Stand 18.12.2026:** Entschieden ist „nur Modal“ mit 30 $ Gratis-Guthaben plus höchstens 10 € im Monat. Die Reserve ist im Code fertig, aber ausgeschaltet (`RESERVE_BUDGET_USD = 0`). Diese Anleitung gilt nur, falls sie später doch gebraucht wird.
 
 Unser Modell hat drei Stufen:
 

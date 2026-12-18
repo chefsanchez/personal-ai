@@ -1,8 +1,7 @@
 # Modal (Standard für unser Modell)
 
-Unser Modell läuft auf Modal mit dem monatlichen Gratis-Guthaben. Ist es aufgebraucht, springt die
-**RunPod-Reserve** ein ([`docs/RESERVE-RUNPOD.md`](../docs/RESERVE-RUNPOD.md)), danach der Lehrer.
-Optional geht statt Modal auch ein eigener Rechner ([`docs/EIGENER-SERVER.md`](../docs/EIGENER-SERVER.md)).
+Unser Modell läuft auf Modal: zuerst mit den 30 $ Gratis-Guthaben des Monats, danach mit höchstens
+11 $ (≈ 10 €), die du selbst zahlst. Ist auch das erreicht, antwortet bis zum Monatsende der Lehrer.
 
 | Datei | Zweck | Stand |
 |---|---|---|
@@ -11,9 +10,9 @@ Optional geht statt Modal auch ein eigener Rechner ([`docs/EIGENER-SERVER.md`](.
 
 ## Kostenschutz
 
-- Modal Starter **ohne Karte**: Ist das Gratis-Guthaben aufgebraucht, stoppt Modal – es entstehen keine Kosten.
+- **Ausgabenlimit in Modal:** Unter „Usage & Billing“ ein monatliches **Spend Limit von 11 $** setzen, *bevor* oder gleich nachdem du die Karte hinterlegst. Ist es erreicht, hält Modal die Arbeit an; mehr wird nie abgebucht. Ohne Nutzung zahlst du nichts.
+- **Der Worker** bucht jede GPU-Sekunde vorsichtig und hört schon vorher auf (bei etwa 37 $ von 41 $, `MODAL_EXTRA_USD` in `wrangler.jsonc`). Dann antwortet der Lehrer.
 - `max_containers=1`, Einschlafen nach 5 Minuten ohne Anfrage, harte Zeitgrenzen.
-- Der Worker bucht jede GPU-Sekunde und nimmt ab 90 % des Monatsguthabens keine Anfragen mehr an (`src/worker/ai/budget.ts`); dann antwortet der Lehrer.
 
 ## Einrichten
 

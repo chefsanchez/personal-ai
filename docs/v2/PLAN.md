@@ -11,21 +11,20 @@ Die alte App (v0.4.0) war ein Chatfenster an einem bezahlten GPU-Server, der fas
 
 **Kern:** ein **eigenes Modell, das jeder anlernen kann, das automatisch dazulernt und beim Programmieren extrem stark ist**. Dazu ein vollwertiger **Coding-Agent**.
 
-> **Änderung vom 18.12.2026 (während Phase 2):** „Unser Modell“ läuft **auf Modal** mit dem monatlichen Gratis-Guthaben. Dahinter steht als **Reserve dein vorhandenes RunPod-Guthaben** (RunPod Serverless, schläft im Leerlauf, `docs/RESERVE-RUNPOD.md`), danach der Lehrer. Nichts wird lokal gehostet. Ein eigener Rechner bleibt als optionaler Weg über die **Brücke** vorbereitet (`docs/EIGENER-SERVER.md`).
+> **Änderung vom 18.12.2026 (während Phase 2):** „Unser Modell“ läuft **nur auf Modal**: 30 $ Gratis-Guthaben pro Monat **plus höchstens 10 € (11 $), die du selbst zahlst**. Abgesichert ist das durch das Spend Limit in Modal und den Guthaben-Wächter im Worker. Ist beides aufgebraucht, antwortet der Lehrer. Nichts wird lokal gehostet. Ausgeschaltet vorbereitet sind eine RunPod-Reserve (`docs/RESERVE-RUNPOD.md`) und ein eigener Rechner über die Brücke (`docs/EIGENER-SERVER.md`). Damit gilt statt „immer 0 €“: **höchstens 10 € im Monat, von dir festgelegt**.
 
 **Gewählte Modell-Strategie: Lehrer und eigener Schüler.** Grundlage ist die Recherche vom 18.12.2026; Zahlen von Drittseiten werden in Phase 0 an den offiziellen Seiten bestätigt.
 
 | Rolle | Modell | Wo | Warum |
 |---|---|---|---|
-| **Schüler = „Unser Modell“** | **Qwen3.6-27B** (offen, Apache 2.0, mit Bildverständnis) | **Modal**, Gratis-Guthaben von 30 $ pro Monat ohne Kreditkarte; Reserve: **RunPod Serverless** mit vorhandenem Guthaben | Laut Qwen 77,2 % bei SWE-bench Verified. Dichtes Modell, deshalb gut mit LoRA trainierbar. Eigene Gewichte, echte Lernschritte. |
+| **Schüler = „Unser Modell“** | **Qwen3.6-27B** (offen, Apache 2.0, mit Bildverständnis) | **Modal**, Gratis-Guthaben von 30 $ pro Monat plus höchstens 10 € selbst bezahlt | Laut Qwen 77,2 % bei SWE-bench Verified. Dichtes Modell, deshalb gut mit LoRA trainierbar. Eigene Gewichte, echte Lernschritte. |
 | **Lehrer** | stärkstes offenes Coding-Modell auf Workers AI, **Kimi K2.7-code oder GLM-5.2** (Auswahl in Phase 0) | **Cloudflare Workers AI**, Gratis-Kontingent | Spitzen-Coding für schwere Aufgaben. Liefert geprüfte Lösungen, von denen der Schüler lernt. |
 | Hilfsmodelle | Bilderzeugung (FLUX), Whisper, `bge-m3`-Embeddings | Workers AI | Bilder, Sprache, Suche |
 
-**Konten:** Cloudflare, GitHub und RunPod hast du schon. **Neu ist nur Modal**, kostenlos und ohne Karte. Dass die Anmeldung dort per GitHub oder Google geht, wird in Phase 0 bestätigt. Kaggle, Groq, Gemini und andere fallen weg.
+**Konten:** Cloudflare und GitHub hast du schon. **Neu ist nur Modal**, mit Karte und einem Spend Limit von 11 $ (≈ 10 €) pro Monat. Dass die Anmeldung dort per GitHub oder Google geht, wird in Phase 0 bestätigt. Kaggle, Groq, Gemini und andere fallen weg.
 
 **Ehrliche Grenzen:**
-- **RunPod-Reserve:** Das Guthaben dort füllt sich nicht nach. Die App verbraucht höchstens `RESERVE_BUDGET_USD` davon; die automatische Aufladung bleibt aus.
-- **Modal-Guthaben:** 30 $ pro Monat reichen grob für etwa 10 GPU-Stunden Betrieb plus 2–4 Trainingsläufe. Der Schüler schläft, wenn niemand ihn braucht. Beim Öffnen der App wird er vorgewärmt, damit der Kaltstart (Sekunden bis etwa 1 Minute) meist nicht spürbar ist. Ist das Monatsguthaben fast aufgebraucht, übernimmt automatisch der Lehrer. Es entstehen nie Kosten.
+- **Modal-Budget:** 30 $ geschenkt plus höchstens 11 $ (≈ 10 €) selbst bezahlt pro Monat, zusammen grob 20 GPU-Stunden für Betrieb und 2–4 Trainingsläufe. Der Schüler schläft, wenn niemand ihn braucht. Beim Öffnen der App wird er vorgewärmt, damit der Kaltstart (etwa 1–2 Minuten) meist nicht spürbar ist. Ist das Monatsbudget fast aufgebraucht, übernimmt automatisch der Lehrer. Mehr als dein Spend Limit wird nie abgebucht.
 - **Lehrer-Kontingent:** Workers AI gibt 10.000 Neurons pro Tag. Große Lehrer-Modelle sind teuer pro Token, darum nur einige Dutzend schwere Aufgaben pro Tag. Der Router setzt den Lehrer gezielt ein.
 - **Lernen:** Der Schüler lernt durch Training vor allem **Stil, Verhalten und Lösungswege**. **Fakten** lernt er zuverlässiger über Gedächtnis, Wissensbasis und Beispiele.
 - **Coding:** Ausgeführt werden Python, JavaScript/TypeScript, SQL und HTML/CSS im Browser. Andere Sprachen schreibt die KI, kann sie im Browser aber nicht laufen lassen.
@@ -239,9 +238,9 @@ migrations/0001_init.sql · test/{worker,e2e,modal} · docs/{ARCHITEKTUR,BETRIEB
    - Alte D1-Datenbank exportieren, Tag `v0.4-legacy` setzen.
    - **Den RunPod-Pod beenden (terminate)**, bei OpenRouter die Aufladung prüfen, Cloudflare im Free Plan ohne Karte.
    - An den offiziellen Seiten bestätigen: Modal-Starter (Guthaben, keine Karte, Anmeldung), GPU-Preise, Lehrer-Modell und Neuron-Preise auf Workers AI, Qwen3.6-27B-Lizenz, Unsloth-Unterstützung und vLLM mit LoRA.
-   - Du: bei Modal anmelden (ohne Karte) und das Token als GitHub-Secret hinterlegen; bei RunPod die automatische Aufladung ausschalten.
+   - Du: bei Modal anmelden, Karte hinterlegen, **Spend Limit 11 $** setzen und das Token als GitHub-Secret hinterlegen; bei RunPod die automatische Aufladung ausschalten.
 1. **Klick-Prototyp** aller Bildschirme, danach deine Freigabe.
-2. ✅ **Fundament:** Gerüst, CI, D1, Passkeys, Chat mit Streaming, **Schüler auf Modal** mit Vorwärmen und Guthaben-Wächter, **RunPod-Reserve**, optional eigener Rechner über die Brücke, **Lehrer und Router**, Galerie und Qualitäts-Checks.
+2. ✅ **Fundament:** Gerüst, CI, D1, Passkeys, Chat mit Streaming, **Schüler auf Modal** mit Vorwärmen und Guthaben-Wächter (geschenkt + gedeckelter Eigenanteil), ausgeschaltet vorbereitet: RunPod-Reserve und eigener Rechner, **Lehrer und Router**, Galerie und Qualitäts-Checks.
 3. **Lernen, Teil 1:** 👍/👎, Besser so, Vergleichen, Lehr-Modus, Few-Shot, Bereich „Unser Modell“.
 4. **Lernen, Teil 2:** Trainings-Funktion, Bereinigung, Destillation vom Lehrer, Bewertungshürde, LoRA-Wechsel im laufenden Betrieb, Rückfall. Erster Lauf mit einem kleinen Startdatensatz.
 5. **Coding-Agent:** Laufzeiten, Schleife, Code-Modus mit Diff und Vorschau, Code-Karte, GitHub, Endpunkt für Editoren, MCP, Code-Interpreter, Artefakte.

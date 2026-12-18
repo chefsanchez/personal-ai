@@ -43,14 +43,17 @@
     "TEACHER_NEURONS_PER_MTOK_OUT": "230000",
     // Tagesgrenze für den Lehrer; Rest der 10.000 Neurons bleibt für Bilder, Sprache und Suche.
     "TEACHER_DAILY_NEURONS": "8000",
-    // Modal-Guthaben-Wächter (nur bei STUDENT_HOSTING = "modal").
+    // Modal-Guthaben-Wächter (nur bei STUDENT_HOSTING = "modal"): 30 $ Gratis-Guthaben pro Monat
+    // plus MODAL_EXTRA_USD, die du selbst zahlst. Denselben Betrag als Ausgabenlimit (spend limit)
+    // in Modal unter „Usage & Billing“ setzen; dort hält Modal hart an. 11 $ ≈ 10 €.
     "MODAL_MONTHLY_BUDGET_USD": "30",
+    "MODAL_EXTRA_USD": "11",
     "BUDGET_STOP_RATIO": "0.9",
     "STUDENT_GPU_USD_PER_HOUR": "1.99",
     "STUDENT_IDLE_SECONDS": "300",
     "STUDENT_BOOT_SECONDS": "120",
-    // Reserve auf RunPod Serverless, wenn das Modal-Guthaben des Monats aufgebraucht ist oder Modal
-    // ausfällt. Adresse und Schlüssel als Secrets RESERVE_URL und RESERVE_KEY. RESERVE_BUDGET_USD =
+    // Reserve auf RunPod Serverless – derzeit NICHT genutzt (Entscheidung: nur Modal). Bleibt als Option,
+    // falls Modal einmal ausfällt. Adresse und Schlüssel als Secrets RESERVE_URL und RESERVE_KEY. RESERVE_BUDGET_USD =
     // wie viel des (einmaligen) RunPod-Guthabens insgesamt verbraucht werden darf; "0" = Reserve aus.
     "RESERVE_BUDGET_USD": "0",
     "RESERVE_GPU_USD_PER_HOUR": "2.99",

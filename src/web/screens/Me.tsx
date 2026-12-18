@@ -212,22 +212,22 @@ export function MeScreen({ status, onLogout }: { status: StatusResponse | null; 
                           <div class="muted ellipsis" style={{ fontSize: '13px' }}>
                             {!status?.student.configured
                               ? 'Noch nicht eingerichtet – Anleitung: modal/README.md'
-                              : `${status.budget.usedUsd.toFixed(2)} $ von ${status.budget.limitUsd} $ diesen Monat`}
+                              : `${status.budget.usedUsd.toFixed(2)} $ von ${status.budget.limitUsd} $ diesen Monat (${status.budget.freeUsd} $ geschenkt + ${status.budget.extraUsd} $ von dir)`}
                           </div>
                         </div>
                       </div>
                     )}
-                    <div class="list-row">
-                      <span class={status?.reserve && !status.reserve.blocked ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
-                      <div class="grow">
-                        <div>RunPod · Reserve</div>
-                        <div class="muted ellipsis" style={{ fontSize: '13px' }}>
-                          {status?.reserve
-                            ? `${status.reserve.usedUsd.toFixed(2)} $ von ${status.reserve.limitUsd} $ insgesamt${status.reserve.blocked ? ' · aufgebraucht' : ''}`
-                            : 'Nicht eingerichtet – Anleitung: docs/RESERVE-RUNPOD.md'}
+                    {status?.reserve && (
+                      <div class="list-row">
+                        <span class={!status.reserve.blocked ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
+                        <div class="grow">
+                          <div>RunPod · Reserve</div>
+                          <div class="muted ellipsis" style={{ fontSize: '13px' }}>
+                            {`${status.reserve.usedUsd.toFixed(2)} $ von ${status.reserve.limitUsd} $ insgesamt${status.reserve.blocked ? ' · aufgebraucht' : ''}`}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </section>
 

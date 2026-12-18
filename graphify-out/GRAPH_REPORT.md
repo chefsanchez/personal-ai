@@ -1,23 +1,24 @@
 # Graph Report - personal-ai  (2026-12-18)
 
 ## Corpus Check
-- 76 files · ~50,562 words
+- 76 files · ~50,920 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: .example 2, (none) 2, .jsonc 1)
 
 ## Summary
-- 627 nodes · 1311 edges · 30 communities (26 shown, 4 thin omitted)
+- 627 nodes · 1309 edges · 30 communities (26 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa7f7eed`
+- Built from commit: `8200ff1f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - app.tsx
 - connector.mjs
+- README.md
 - devDependencies
 - app
 - chat.ts
@@ -49,9 +50,9 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Icon()` - 24 edges
 2. `api()` - 21 edges
-3. `Chat()` - 19 edges
-4. `MeScreen()` - 19 edges
-5. `HttpError` - 19 edges
+3. `MeScreen()` - 19 edges
+4. `HttpError` - 19 edges
+5. `Chat()` - 19 edges
 6. `App()` - 18 edges
 7. `StudentBridge` - 17 edges
 8. `scripts` - 16 edges
@@ -140,8 +141,8 @@ Cohesion: 0.40
 Nodes (5): 1. Geheimen Schlüssel festlegen, 2. Modell lokal starten, 3. Verbindungsprogramm einrichten, 4. Starten, Einrichtung in 4 Schritten
 
 ### Community 17 - "Personal AI 2.0 – deine Schritte für Phase 0"
-Cohesion: 0.22
-Nodes (8): 1. Alte Daten sichern (Windows-PC, im Projektordner), 2. Laufende Kosten stoppen, 3. Modal-Konto anlegen (Standard für unser Modell), 4. RunPod als Reserve, 5. Optional: Cloudflare-Token für automatische Deploys, Danach: erstes Deployment, Personal AI 2.0 – deine Schritte, Was Claude in Phase 0 selbst erledigt
+Cohesion: 0.25
+Nodes (8): 1. Alte Daten sichern (Windows-PC, im Projektordner), 2. Laufende Kosten stoppen, 3. Modal-Konto anlegen (unser Modell), 4. RunPod stilllegen, 5. Optional: Cloudflare-Token für automatische Deploys, Danach: erstes Deployment, Personal AI 2.0 – deine Schritte, Was Claude in Phase 0 selbst erledigt
 
 ### Community 19 - "Personal AI 2.0"
 Cohesion: 0.40
@@ -169,11 +170,11 @@ Nodes (6): Block, Markdown(), cache, marked, renderMarkdown(), splitBlocks()
 
 ### Community 26 - "Einrichten (einmalig, etwa 15 Minuten)"
 Cohesion: 0.29
-Nodes (7): 1. Serverless-Endpoint anlegen, 2. API-Schlüssel, 3. In der App eintragen, Einrichten (einmalig, etwa 15 Minuten), Kostenschutz – bitte zuerst prüfen, Reserve auf RunPod, Was du erwarten kannst
+Nodes (7): 1. Serverless-Endpoint anlegen, 2. API-Schlüssel, 3. In der App eintragen, Einrichten (einmalig, etwa 15 Minuten), Kostenschutz – bitte zuerst prüfen, Reserve auf RunPod (derzeit nicht genutzt), Was du erwarten kannst
 
 ### Community 27 - "Einrichten"
-Cohesion: 0.40
-Nodes (5): Am einfachsten: per GitHub-Action (nichts installieren), Einrichten, Kostenschutz, Modal (Standard für unser Modell), Oder von Hand
+Cohesion: 0.67
+Nodes (3): Am einfachsten: per GitHub-Action (nichts installieren), Einrichten, Oder von Hand
 
 ### Community 28 - "allowScripts"
 Cohesion: 0.40
@@ -198,4 +199,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `chat.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06918918918918919 - nodes in this community are weakly interconnected._
 - **Should `Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €` be split into smaller, more focused modules?**
-  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._

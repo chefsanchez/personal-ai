@@ -98,7 +98,10 @@ export interface StatusResponse {
     /** Nur bei Modal gibt es ein Guthaben. */
     applies: boolean;
     usedUsd: number;
+    /** Gesamt pro Monat = geschenkt + selbst bezahlt. */
     limitUsd: number;
+    freeUsd: number;
+    extraUsd: number;
     stopUsd: number;
     ratio: number;
   };

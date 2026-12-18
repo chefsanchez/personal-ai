@@ -7,10 +7,10 @@ Browser / installierte App (Preact-PWA)
    │  HTTPS, Session-Cookie, SSE für Live-Antworten
    ▼
 Cloudflare Worker (Hono, TypeScript) ── D1 (SQLite)
-   ├─ 1. Modal (modal/serve.py): unser Modell, monatliches Gratis-Guthaben
-   ├─ 2. RunPod Serverless: Reserve mit dem vorhandenen RunPod-Guthaben
-   ├─ 3. Workers AI: Lehrer
-   └─ optional statt Modal: Durable Object „StudentBridge“ ◄══ WebSocket ══ eigener Rechner (server/connector.mjs)
+   ├─ 1. Modal (modal/serve.py): unser Modell, 30 $ geschenkt + höchstens 11 $ selbst bezahlt pro Monat
+   ├─ 2. Workers AI: Lehrer
+   ├─ ausgeschaltet: RunPod Serverless als Reserve
+   └─ ausgeschaltet: Durable Object „StudentBridge“ ◄══ WebSocket ══ eigener Rechner (server/connector.mjs)
 ```
 
 Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets, SPA-Fallback), beantwortet `/api/*` und nimmt, falls genutzt, die Brücke vom eigenen Rechner an.
@@ -37,7 +37,7 @@ Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets,
 2. Die Nutzernachricht wird gespeichert. Im privaten Modus wird nichts gespeichert; der Verlauf kommt dann vom Gerät.
 3. `route()` entscheidet:
    - **Standard:** der Schüler.
-   - Der Schüler hat zwei Wege: zuerst **Modal**; ist das Monatsguthaben fast aufgebraucht oder Modal nicht eingerichtet, die **RunPod-Reserve** (Grund `reserve`).
+   - Der Schüler läuft auf **Modal**. Ist die (derzeit ausgeschaltete) RunPod-Reserve eingerichtet, springt sie ein, wenn das Monatsbudget fast aufgebraucht oder Modal nicht eingerichtet ist (Grund `reserve`).
    - **Lehrer**, wenn eine der folgenden Bedingungen zutrifft:
      - die Person wählt ihn
      - kein Weg zum Schüler ist frei (nicht eingerichtet oder beide Guthaben aufgebraucht)
@@ -51,8 +51,8 @@ Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets,
 
 | Weg | Einstellung | Abrechnung |
 |---|---|---|
-| **Modal** (Standard) | `STUDENT_HOSTING = "modal"`, Secret `STUDENT_URL`, Schlüssel `STUDENT_KEY` | monatlich, Gratis-Guthaben; Vorwärmen beim Öffnen der App |
-| **RunPod-Reserve** | Secrets `RESERVE_URL` + `RESERVE_KEY`, `RESERVE_BUDGET_USD` > 0 | einmaliges Guthaben, gezählt über alle Tage; wird nie vorgewärmt |
+| **Modal** (Standard) | `STUDENT_HOSTING = "modal"`, Secret `STUDENT_URL`, Schlüssel `STUDENT_KEY` | monatlich: `MODAL_MONTHLY_BUDGET_USD` geschenkt + `MODAL_EXTRA_USD` selbst bezahlt; Vorwärmen beim Öffnen der App |
+| RunPod-Reserve (aus) | Secrets `RESERVE_URL` + `RESERVE_KEY`, `RESERVE_BUDGET_USD` > 0 | einmaliges Guthaben, gezählt über alle Tage; wird nie vorgewärmt |
 | Eigener Rechner (optional, statt Modal) | `STUDENT_HOSTING = "self"`; ohne `STUDENT_URL` über die **Brücke** | keine |
 
 Jeder Weg hat seinen eigenen Schlüssel, der nur an genau diesen Dienst geht. Die Guthaben werden getrennt gebucht (`budget_daily.gpu_seconds` bzw. `reserve_seconds`), jeweils vorsichtig mit Kaltstart und Leerlauf geschätzt.

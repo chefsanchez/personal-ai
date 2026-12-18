@@ -21,8 +21,12 @@ import { studentHosting } from './student';
 export type BudgetAccount = 'modal' | 'reserve';
 
 export interface BudgetConfig {
-  /** Erlaubter Betrag: pro Monat (modal) bzw. insgesamt (reserve). */
+  /** Erlaubter Betrag: pro Monat (modal: geschenkt + selbst bezahlt) bzw. insgesamt (reserve). */
   limitUsd: number;
+  /** Davon geschenkt (Modal-Gratis-Guthaben). */
+  freeUsd: number;
+  /** Davon selbst bezahlt (Modal-Ausgabenlimit). */
+  extraUsd: number;
   stopRatio: number;
   usdPerHour: number;
   idleSeconds: number;
@@ -42,16 +46,23 @@ function num(value: string | undefined, fallback: number): number {
 export function budgetConfig(env: Bindings, account: BudgetAccount = 'modal'): BudgetConfig {
   const stopRatio = Math.min(1, num(env.BUDGET_STOP_RATIO, 0.9));
   if (account === 'reserve') {
+    const limitUsd = num(env.RESERVE_BUDGET_USD, 0);
     return {
-      limitUsd: num(env.RESERVE_BUDGET_USD, 0),
+      limitUsd,
+      freeUsd: 0,
+      extraUsd: limitUsd,
       stopRatio,
       usdPerHour: num(env.RESERVE_GPU_USD_PER_HOUR, 2.99),
       idleSeconds: num(env.RESERVE_IDLE_SECONDS, 60),
       bootSeconds: num(env.RESERVE_BOOT_SECONDS, 120),
     };
   }
+  const freeUsd = num(env.MODAL_MONTHLY_BUDGET_USD, 30);
+  const extraUsd = num(env.MODAL_EXTRA_USD, 0);
   return {
-    limitUsd: num(env.MODAL_MONTHLY_BUDGET_USD, 30),
+    limitUsd: freeUsd + extraUsd,
+    freeUsd,
+    extraUsd,
     stopRatio,
     usdPerHour: num(env.STUDENT_GPU_USD_PER_HOUR, 1.99),
     idleSeconds: num(env.STUDENT_IDLE_SECONDS, 300),
@@ -63,6 +74,8 @@ export interface BudgetState {
   applies: boolean;
   usedUsd: number;
   limitUsd: number;
+  freeUsd: number;
+  extraUsd: number;
   stopUsd: number;
   ratio: number;
   /** Ab hier keine neuen Aufrufe über dieses Konto. */
@@ -80,11 +93,16 @@ async function accountState(db: D1Database, env: Bindings, account: BudgetAccoun
           .first<{ seconds: number }>()
       : await db.prepare(`SELECT COALESCE(SUM(${seconds}), 0) AS seconds FROM budget_daily`).first<{ seconds: number }>();
   const usedUsd = ((row?.seconds ?? 0) / 3600) * config.usdPerHour;
-  const stopUsd = config.limitUsd * config.stopRatio;
+  // Sicherheitsabstand: (1 - stopRatio) des Gesamtbetrags, aber mindestens 3 $ bzw. 10 %,
+  // weil die Buchung nur eine Schätzung ist. Das harte Limit setzt Modal selbst.
+  const margin = Math.max(config.limitUsd * (1 - config.stopRatio), Math.min(3, config.limitUsd * 0.1));
+  const stopUsd = Math.max(0, config.limitUsd - margin);
   return {
     applies: true,
     usedUsd,
     limitUsd: config.limitUsd,
+    freeUsd: config.freeUsd,
+    extraUsd: config.extraUsd,
     stopUsd,
     ratio: config.limitUsd > 0 ? usedUsd / config.limitUsd : 1,
     blocked: config.limitUsd <= 0 || usedUsd >= stopUsd,
@@ -94,7 +112,7 @@ async function accountState(db: D1Database, env: Bindings, account: BudgetAccoun
 /** Guthaben des Hauptwegs (Modal). Beim eigenen Server gibt es keins. */
 export async function budgetState(db: D1Database, env: Bindings, now: number): Promise<BudgetState> {
   if (studentHosting(env) === 'self') {
-    return { applies: false, usedUsd: 0, limitUsd: 0, stopUsd: 0, ratio: 0, blocked: false };
+    return { applies: false, usedUsd: 0, limitUsd: 0, freeUsd: 0, extraUsd: 0, stopUsd: 0, ratio: 0, blocked: false };
   }
   return accountState(db, env, 'modal', now);
 }

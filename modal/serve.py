@@ -3,10 +3,11 @@
 Ist das Gratis-Guthaben des Monats aufgebraucht, springt die RunPod-Reserve ein
 (docs/RESERVE-RUNPOD.md). Optional geht statt Modal ein eigener Rechner (docs/EIGENER-SERVER.md).
 
-Kostenschutz (Modal Starter, ohne Karte):
+Kostenschutz (30 $ Gratis-Guthaben + höchstens 11 $ selbst bezahlt pro Monat):
+- Spend Limit von 11 $ in Modal unter „Usage & Billing“: harte Grenze
 - höchstens 1 Container, schläft nach 5 Minuten ohne Anfragen ein
 - harte Laufzeitgrenze pro Anfrage
-- zusätzlich stoppt der Worker selbst ab 90 % des Monatsguthabens (src/worker/ai/budget.ts)
+- zusätzlich stoppt der Worker selbst kurz vor dem Monatsbudget (src/worker/ai/budget.ts)
 
 Einrichten:
     pip install modal

@@ -16,21 +16,20 @@ Die Datei bleibt lokal; `backups/` steht in `.gitignore`.
 - **OpenRouter** (falls ein Konto besteht): Unter „Credits“ prüfen, dass **keine automatische Aufladung** aktiv ist.
 - **Cloudflare:** Unter „Workers & Pages → Plans“ muss **Free** stehen. Unter „Billing“ sollte keine Zahlungsmethode hinterlegt sein. Dann kann nie etwas berechnet werden.
 
-## 3. Modal-Konto anlegen (Standard für unser Modell)
+## 3. Modal-Konto anlegen (unser Modell)
 
 1. Auf modal.com registrieren, am einfachsten mit „Sign up with GitHub“.
-2. **Keine Kreditkarte hinterlegen.** Der Starter-Plan enthält jeden Monat 30 $ Gratis-Guthaben; ist es aufgebraucht, stoppt Modal einfach. **Verlangt Modal für Grafikkarten eine Karte, hier abbrechen und Claude Bescheid sagen.**
+2. Unter „Usage & Billing“ die Karte hinterlegen und **sofort ein monatliches Spend Limit von 11 $** (≈ 10 €) setzen. Die 30 $ Gratis-Guthaben werden immer zuerst verbraucht; mehr als das Limit wird nie abgebucht, und ohne Nutzung zahlst du nichts.
 3. Unter „Settings → API Tokens“ ein Token erzeugen. Es besteht aus einer **Token-ID** und einem **Secret**.
 4. Das Token **nicht in den Chat kopieren.** Im GitHub-Repo unter „Settings → Secrets and variables → Actions“ als `MODAL_TOKEN_ID` und `MODAL_TOKEN_SECRET` hinterlegen, dazu `STUDENT_KEY` (derselbe Wert wie das Cloudflare-Secret).
 5. Unter „Actions → Modal ausrollen“ den Workflow starten. Beim ersten Mal den Haken für die Modellgewichte setzen. Die Schritte stehen in `modal/README.md`.
 
-## 4. RunPod als Reserve
+## 4. RunPod stilllegen
 
-1. Unter „Billing“ die **automatische Aufladung ausschalten** und den Kontostand notieren.
+Die RunPod-Reserve wird nicht genutzt. Damit dort nichts weiterläuft:
+
+1. Unter „Billing“ die **automatische Aufladung ausschalten**. Das Restguthaben kann einfach liegen bleiben.
 2. Den alten Pod beenden (siehe Schritt 2) und prüfen, dass kein Network Volume übrig ist.
-3. Den Serverless-Endpoint nach `docs/RESERVE-RUNPOD.md` anlegen und die beiden Secrets setzen. Claude trägt danach das Budget ein, wenn du den Kontostand nennst.
-
-Optional, nur falls später doch ein Rechner mit Grafikkarte dauerhaft läuft: `docs/EIGENER-SERVER.md`.
 
 ## 5. Optional: Cloudflare-Token für automatische Deploys
 
