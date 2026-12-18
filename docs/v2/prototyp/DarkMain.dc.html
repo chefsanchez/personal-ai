@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heute dunkel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF;--ok:#18794A;--glass:rgba(250,250,248,.86)}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10;--ok:#4CC38A;--glass:rgba(14,14,16,.86)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.app *{box-sizing:border-box}
+</style>
+</helmet>
+<div class="app {{theme}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif; overflow: hidden; position: relative">
+  <main style="flex: 1; overflow-y: auto; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; justify-content: space-between; align-items: flex-start; padding-top: 28px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: var(--muted)">Donnerstag, 18. Dezember</span>
+        <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px">Guten Abend, Philipp</h1>
+      </div>
+    </header>
+    <a href="DarkModel.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: var(--ok)" aria-hidden="true"></span>
+      <span style="flex: 1; font-size: 15px"><strong style="font-weight: 600">Unser Modell v7</strong> <span style="color: var(--muted)">· wach</span></span>
+      <span style="font-size: 13px; color: var(--muted)">Modal 21 $ frei</span>
+    </a>
+    <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px" aria-label="Schnellaktionen">
+      <a href="DarkCode.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; min-height: 104px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Coding-Agent</span>
+        <span style="font-size: 13px; color: var(--muted)">App bauen, Bug fixen</span>
+      </a>
+      <a href="Wissen.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; min-height: 104px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Recherche</span>
+        <span style="font-size: 13px; color: var(--muted)">Bericht mit Quellen</span>
+      </a>
+      <a href="Wissen.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; min-height: 104px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Datei fragen</span>
+        <span style="font-size: 13px; color: var(--muted)">PDF, Excel, Notizen</span>
+      </a>
+      <a href="Studio.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; min-height: 104px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+        <span style="font-size: 15px; font-weight: 600">Bild-Studio</span>
+        <span style="font-size: 13px; color: var(--muted)">Erstellen, bearbeiten</span>
+      </a>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">Läuft gerade</h2>
+      <a href="DarkCode.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <span style="display: flex; justify-content: space-between; font-size: 15px"><strong style="font-weight: 600">Todo-App mit Tests</strong><span style="color: var(--muted); font-size: 13px">Agent</span></span>
+        <span style="height: 6px; border-radius: 3px; background: var(--line); overflow: hidden"><span style="display: block; width: 86%; height: 6px; background: var(--accent)"></span></span>
+        <span style="font-size: 13px; color: var(--muted)">Schritt 7 von 25 · 12 von 14 Tests grün</span>
+      </a>
+      <a href="Wissen.dc.html" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px">
+        <span style="display: flex; justify-content: space-between; font-size: 15px"><strong style="font-weight: 600">Gratis-GPU-Anbieter im Vergleich</strong><span style="color: var(--muted); font-size: 13px">Recherche</span></span>
+        <span style="height: 6px; border-radius: 3px; background: var(--line); overflow: hidden"><span style="display: block; width: 60%; height: 6px; background: var(--accent)"></span></span>
+        <span style="font-size: 13px; color: var(--muted)">Liest Quelle 9 von 15 · Push, wenn fertig</span>
+      </a>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--soft); border-radius: 14px">
+      <span style="font-size: 13px; font-weight: 600; color: var(--accent)">Hilf unserem Modell</span>
+      <span style="font-size: 15px; line-height: 21px">Bei Fragen zu Datums-Zeitzonen in Python liegt es oft daneben. Zeigst du ihm eine gute Lösung?</span>
+      <a href="DarkModel.dc.html" style="align-self: flex-start; padding: 10px 16px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 22px; background: var(--accent); color: var(--on); font-size: 15px; font-weight: 600">Beibringen</a>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0 0 6px; font-size: 17px; font-weight: 600">Weiter, wo du warst</h2>
+      <sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+        <a href="DarkChat.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line)">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.title}}</span>
+            <span style="font-size: 13px; color: var(--muted)">{{r.meta}}</span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color: var(--muted)" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </sc-for>
+    </section>
+    <span style="font-size: 13px; color: var(--muted); text-align: center">Lehrer-Kontingent heute: 62 % frei · setzt um 01:00 zurück</span>
+  </main>
+  <div style="padding: 8px 16px 10px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line)">
+    <a href="DarkChat.dc.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 18px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 16px">
+      <span style="flex: 1">Frag unser Modell …</span>
+      <span style="width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+    </a>
+  </div>
+  <nav style="display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px)" aria-label="Hauptnavigation">
+    <a href="DarkMain.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--accent); font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Heute</a>
+    <a href="DarkChat.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Chats</a>
+    <a href="DarkCode.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</a>
+    <a href="DarkModel.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg>Modell</a>
+    <a href="Me.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ich</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      theme: (this.props.dark ?? true) ? 'dark' : '',
+      recent: [
+        { title: 'Pytest-Abdeckung für den Parser erhöhen', meta: 'Unser Modell · vor 2 Std.' },
+        { title: 'Mietvertrag: Kündigungsfrist prüfen', meta: 'Wissen · gestern' },
+        { title: 'Logo-Ideen für das Grillfest', meta: 'Bild-Studio · Montag' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

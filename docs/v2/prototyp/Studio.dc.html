@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bild-Studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.app *{box-sizing:border-box}
+</style>
+</helmet>
+<div class="app {{theme}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 4px; padding: 44px 8px 8px">
+    <a href="Main.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; color: var(--accent); font-size: 17px">Abbrechen</a>
+    <h1 style="flex: 1; margin: 0; text-align: center; font-size: 17px; font-weight: 600">Bild-Studio</h1>
+    <button aria-label="Rückgängig" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button style="min-height: 44px; padding: 0 12px; color: var(--accent); font-size: 17px; font-weight: 600">Sichern</button>
+  </header>
+
+  <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 16px">
+    <div role="img" aria-label="Bergsee bei Sonnenuntergang" style="position: relative; width: 358px; height: 448px; border-radius: 16px; overflow: hidden; background: {{sky}}">
+      <span style="position: absolute; left: 228px; top: 110px; width: 70px; height: 70px; border-radius: 35px; background: {{sun}}"></span>
+      <span style="position: absolute; left: -40px; right: -40px; top: 170px; height: 150px; background: #4B4F7A; clip-path: polygon(0 100%, 22% 20%, 38% 62%, 58% 0, 80% 55%, 100% 30%, 100% 100%)"></span>
+      <span style="position: absolute; left: -20px; right: -20px; top: 230px; height: 100px; background: #33365A; clip-path: polygon(0 100%, 18% 40%, 34% 80%, 52% 25%, 74% 70%, 100% 35%, 100% 100%)"></span>
+      <span style="position: absolute; left: 0; right: 0; top: 320px; bottom: 0; background: #2A2D4D"></span>
+      <span style="position: absolute; left: 60px; right: 60px; top: 350px; height: 3px; border-radius: 2px; background: {{sun}}; opacity: .55"></span>
+      <span style="position: absolute; left: 110px; right: 110px; top: 372px; height: 3px; border-radius: 2px; background: {{sun}}; opacity: .35"></span>
+      <sc-if value="{{showMask}}" hint-placeholder-val="{{ false }}">
+        <span style="position: absolute; left: 20px; top: 24px; width: 318px; height: 150px; border-radius: 50%; border: 2px dashed #FFFFFF; background: rgba(91,91,214,.25)"></span>
+        <span style="position: absolute; left: 116px; top: 88px; padding: 4px 10px; border-radius: 12px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 12px">Markierter Bereich</span>
+      </sc-if>
+      <button onClick="{{toggleBefore}}" style="position: absolute; left: 12px; bottom: 12px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(0,0,0,.55); color: #FFFFFF; font-size: 13px; font-weight: 600">{{beforeLabel}}</button>
+    </div>
+  </div>
+
+  <div style="padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 10px">
+    <sc-if value="{{showPrompt}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 8px; align-items: center">
+        <label style="flex: 1; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface)">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Änderung beschreiben</span>
+          <input value="{{promptText}}" placeholder="Was soll sich ändern?" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 16px">
+        </label>
+        <button onClick="{{apply}}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--accent); color: var(--on); font-size: 15px; font-weight: 600">Ändern</button>
+      </div>
+      <span style="font-size: 12px; color: var(--muted)">{{promptHint}}</span>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; gap: 4px; overflow-x: auto; padding: 4px 12px 32px; border-top: 1px solid var(--line)" role="toolbar" aria-label="Werkzeuge">
+    <sc-for list="{{tools}}" as="t" hint-placeholder-count="8">
+      <button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="flex: none; width: 74px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; font-size: 11px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}">
+        <span style="font-size: 18px; line-height: 20px" aria-hidden="true">{{t.glyph}}</span>{{t.label}}
+      </button>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tool: 'KI ändern', applied: false, before: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const defs = [['Zuschneiden', '⌗'], ['Drehen', '↻'], ['Licht', '☀'], ['Filter', '◐'], ['Text', 'T'], ['KI ändern', '✦'], ['Bereich', '◌'], ['Freistellen', '⬚']];
+    const showEdited = s.applied && !s.before;
+    const aiTool = s.tool === 'KI ändern' || s.tool === 'Bereich';
+    return {
+      theme: this.props.dark ? 'dark' : '',
+      sky: showEdited ? 'linear-gradient(180deg, #2B1B47 0%, #8E3B5C 55%, #F08A4B 100%)' : 'linear-gradient(180deg, #8FB4E8 0%, #F3C7A1 100%)',
+      sun: showEdited ? '#FFD27A' : '#FFF1C9',
+      showMask: s.tool === 'Bereich',
+      showPrompt: aiTool,
+      promptText: s.tool === 'Bereich' ? 'Nur hier: Gewitterwolken' : 'Mach den Himmel dramatischer',
+      promptHint: s.applied ? 'Fertig. Halte „Vorher“ gedrückt zum Vergleichen.' : 'Läuft über FLUX auf Workers AI · ca. 4 s',
+      beforeLabel: s.before ? 'Nachher zeigen' : 'Vorher',
+      toggleBefore: () => this.setState({ before: !s.before }),
+      apply: () => this.setState({ applied: true, before: false }),
+      tools: defs.map(([label, glyph]) => {
+        const on = s.tool === label;
+        return { label, glyph, pressed: on ? 'true' : 'false', bg: on ? 'var(--soft)' : 'transparent', fg: on ? 'var(--accent)' : 'var(--text)', pick: () => this.setState({ tool: label }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

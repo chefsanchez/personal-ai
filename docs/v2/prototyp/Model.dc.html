@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Unser Modell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF;--ok:#18794A;--teach:#B4581F;--glass:rgba(250,250,248,.86)}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10;--ok:#4CC38A;--teach:#F0A060;--glass:rgba(14,14,16,.86)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.app *{box-sizing:border-box}
+</style>
+</helmet>
+<div class="app {{theme}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif; overflow: hidden; position: relative">
+  <main style="flex: 1; overflow-y: auto; padding: 48px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px">Unser Modell</h1>
+      <span style="font-size: 15px; color: var(--muted)">Qwen3.6-27B mit eurem Lern-Adapter · {{version}}</span>
+    </header>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line)">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 15px"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--ok)" aria-hidden="true"></span><strong style="font-weight: 600">Wach</strong><span style="color: var(--muted)">· schläft nach 5 Min. Ruhe</span></span>
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted)"><span>Modal-Guthaben Dezember</span><span>{{credit}}</span></span>
+      <span style="height: 6px; border-radius: 3px; background: var(--line); overflow: hidden"><span style="display: block; height: 6px; width: {{creditPct}}; background: var(--accent)"></span></span>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 28px; font-weight: 700">71 %</span>
+        <span style="font-size: 13px; line-height: 18px; color: var(--muted)">der Fragen schafft es ohne Lehrer</span>
+      </div>
+      <div style="padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 28px; font-weight: 700">{{score}}</span>
+        <span style="font-size: 13px; line-height: 18px; color: var(--muted)">Code-Prüfsatz bestanden</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px" aria-label="Verlauf im Prüfsatz">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">Fortschritt pro Version</h2>
+      <div style="display: flex; align-items: flex-end; gap: 10px; height: 120px; padding: 0 4px; border-bottom: 1px solid var(--line)">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="5">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+            <span style="font-size: 11px; color: var(--muted)">{{b.label}}</span>
+            <span style="width: 100%; max-width: 40px; height: {{b.h}}; border-radius: 6px 6px 0 0; background: {{b.color}}"></span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 10px; padding: 0 4px">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="5">
+          <span style="flex: 1; text-align: center; font-size: 12px; color: var(--muted)">{{b.v}}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line)">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Training</h2><span style="font-size: 13px; color: var(--muted)">{{nextLabel}}</span></div>
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 10px; font-size: 15px"><span style="width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: {{st.bg}}; color: {{st.fg}}" aria-hidden="true">{{st.mark}}</span><span style="flex: 1; color: {{st.text}}">{{st.label}}</span><span style="font-size: 12px; color: var(--muted)">{{st.note}}</span></li>
+        </sc-for>
+      </ol>
+      <sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="padding: 12px; border-radius: 12px; background: var(--soft); font-size: 14px; line-height: 20px">v8 ist live: 68 % statt 64 % im Prüfsatz, nichts schlechter geworden.</div>
+      </sc-if>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{train}}" disabled="{{busy}}" style="flex: 1; min-height: 44px; border-radius: 22px; background: var(--accent); color: var(--on); font-size: 15px; font-weight: 600; opacity: {{btnOpacity}}">{{trainLabel}}</button>
+        <sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{rollback}}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1px solid var(--line); font-size: 15px; font-weight: 600">Zurück zu v7</button>
+        </sc-if>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">Gelernt aus 312 Beispielen</h2>
+      <span style="display: flex; height: 10px; border-radius: 5px; overflow: hidden" aria-hidden="true"><span style="width: 63%; background: var(--accent)"></span><span style="width: 37%; background: var(--teach)"></span></span>
+      <span style="display: flex; gap: 16px; font-size: 13px; color: var(--muted)"><span><strong style="color: var(--accent)">198</strong> von euch</span><span><strong style="color: var(--teach)">114</strong> vom Lehrer, mit grünen Tests</span></span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: var(--soft)">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">Lehr-Modus</h2>
+      <span style="font-size: 14px; line-height: 20px">Wähle ein Thema. Das Modell stellt Übungsfragen, du gibst die ideale Antwort.</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button style="min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-size: 14px">Python-Zeitzonen</button>
+        <button style="min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-size: 14px">Unser Fachjargon</button>
+        <button style="min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-size: 14px">SQL-Abfragen</button>
+        <button style="min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-size: 14px">Eigene Regel</button>
+      </div>
+    </section>
+
+    <a href="Me.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 15px"><span>Deine Beiträge: 37 Beispiele</span><span style="color: var(--accent); font-size: 15px">Verwalten</span></a>
+  </main>
+  <nav style="display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--glass); border-top: 1px solid var(--line)" aria-label="Hauptnavigation">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Heute</a>
+    <a href="Chat.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Chats</a>
+    <a href="Code.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</a>
+    <a href="Model.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--accent); font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg>Modell</a>
+    <a href="Me.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ich</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: -1, live: false };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  renderVals() {
+    const s = this.state;
+    const labels = [['Bereinigen', '41 neue Beispiele'], ['LoRA-Training', 'ca. 35 Min.'], ['Prüfen gegen v7', '120 Aufgaben'], ['Live schalten', 'ohne Neustart']];
+    const vals = [41, 48, 55, 59, 64].concat(s.live ? [68] : []);
+    const max = 80;
+    return {
+      theme: this.props.dark ? 'dark' : '',
+      version: s.live ? 'v8' : 'v7',
+      score: s.live ? '68 %' : '64 %',
+      credit: s.step >= 1 || s.live ? '10,60 $ von 30 $ genutzt' : '9,10 $ von 30 $ genutzt',
+      creditPct: s.step >= 1 || s.live ? '35%' : '30%',
+      bars: vals.map((v, i) => ({ v: 'v' + (i + 3), label: v + ' %', h: Math.round((v / max) * 96) + 'px', color: i === vals.length - 1 ? 'var(--accent)' : 'var(--line)' })),
+      steps: labels.map(([label, note], i) => {
+        const done = s.live || s.step > i;
+        const now = !s.live && s.step === i;
+        return {
+          label, note,
+          mark: done ? '✓' : String(i + 1),
+          bg: done ? 'var(--ok)' : now ? 'var(--accent)' : 'var(--line)',
+          fg: done || now ? 'var(--on)' : 'var(--muted)',
+          text: done || now ? 'var(--text)' : 'var(--muted)'
+        };
+      }),
+      nextLabel: s.live ? 'Nächstes: Sonntag 03:00' : 'Sonntag 03:00 · 41/50 Beispiele',
+      busy: s.step >= 0 && !s.live,
+      btnOpacity: s.step >= 0 && !s.live ? '0.6' : '1',
+      trainLabel: s.step >= 0 && !s.live ? 'Trainiert …' : 'Jetzt trainieren',
+      showResult: s.live,
+      train: () => {
+        if (s.step >= 0 && !s.live) return;
+        this.timers.forEach(clearTimeout);
+        this.setState({ step: 0, live: false });
+        this.timers = [1, 2, 3, 4].map((n) => setTimeout(() => this.setState(n === 4 ? { live: true } : { step: n }), n * 1100));
+      },
+      rollback: () => this.setState({ step: -1, live: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

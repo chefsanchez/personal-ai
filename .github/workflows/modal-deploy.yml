@@ -1,0 +1,66 @@
+name: Modal ausrollen
+
+# Startet nur von Hand: GitHub → Actions → „Modal ausrollen“ → Run workflow.
+# Nötige Repository-Secrets: MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, STUDENT_KEY
+# (STUDENT_KEY = derselbe Wert wie das Cloudflare-Secret STUDENT_KEY).
+on:
+  workflow_dispatch:
+    inputs:
+      download:
+        description: 'Modellgewichte ins Modal-Volume laden (nur beim ersten Mal oder nach Modellwechsel nötig)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modal-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install modal==1.7.1
+
+      - name: Schlüssel für unser Modell an Modal übergeben
+        env:
+          STUDENT_KEY: ${{ secrets.STUDENT_KEY }}
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::error::Die Secrets MODAL_TOKEN_ID und MODAL_TOKEN_SECRET fehlen im Repository."
+            exit 1
+          fi
+          if [ ${#STUDENT_KEY} -lt 24 ]; then
+            echo "::error::Das Secret STUDENT_KEY fehlt oder ist kürzer als 24 Zeichen."
+            exit 1
+          fi
+          umask 077
+          printf 'STUDENT_KEY=%s\n' "$STUDENT_KEY" > "$RUNNER_TEMP/student.env"
+          modal secret create personal-ai-student --from-dotenv "$RUNNER_TEMP/student.env" --force
+          rm -f "$RUNNER_TEMP/student.env"
+
+      - name: Modellgewichte laden
+        if: ${{ inputs.download }}
+        run: modal run modal/serve.py
+
+      - name: Ausrollen
+        run: modal deploy modal/serve.py
+
+      - name: Nächster Schritt
+        run: |
+          {
+            echo "### Unser Modell ist auf Modal ausgerollt"
+            echo
+            echo "Die Adresse steht oben im Schritt **Ausrollen** (endet auf \`.modal.run\`)."
+            echo "Einmalig als Cloudflare-Secret eintragen: \`npx wrangler secret put STUDENT_URL\`"
+          } >> "$GITHUB_STEP_SUMMARY"

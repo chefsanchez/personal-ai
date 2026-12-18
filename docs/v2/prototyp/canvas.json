@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-18T20:03:56Z"},
+  "title": "Personal AI 2.0 – Klick-Prototyp",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Login.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Anmeldung", "is_interactive": true, "radius": 36},
+    "Main.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "Heute", "is_interactive": true, "radius": 36},
+    "Chat.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "Chat", "is_interactive": true, "radius": 36},
+    "Code.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "Code-Agent", "is_interactive": true, "radius": 36},
+    "Model.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "Unser Modell", "is_interactive": true, "radius": 36},
+    "Studio.dc.html": {"x": 0, "y": 1184, "w": 390, "h": 844, "title": "Bild-Studio", "is_interactive": true, "radius": 36},
+    "Wissen.dc.html": {"x": 470, "y": 1184, "w": 390, "h": 844, "title": "Wissen", "is_interactive": true, "radius": 36},
+    "Me.dc.html": {"x": 940, "y": 1184, "w": 390, "h": 844, "title": "Ich", "is_interactive": true, "radius": 36},
+    "Desktop.dc.html": {"x": 1410, "y": 1184, "w": 1280, "h": 800, "title": "Code-Modus · Desktop", "is_interactive": true, "expand": "fill"},
+    "DarkMain.dc.html": {"x": 0, "y": 2368, "w": 390, "h": 844, "title": "Heute · dunkel", "is_interactive": true, "radius": 36},
+    "DarkChat.dc.html": {"x": 470, "y": 2368, "w": 390, "h": 844, "title": "Chat · dunkel", "is_interactive": true, "radius": 36},
+    "DarkCode.dc.html": {"x": 940, "y": 2368, "w": 390, "h": 844, "title": "Code-Agent · dunkel", "is_interactive": true, "radius": 36},
+    "DarkModel.dc.html": {"x": 1410, "y": 2368, "w": 390, "h": 844, "title": "Unser Modell · dunkel", "is_interactive": true, "radius": 36}
+  },
+  "order": [
+    "Main.dc.html", "Login.dc.html", "Chat.dc.html", "Code.dc.html", "Model.dc.html",
+    "Studio.dc.html", "Wissen.dc.html", "Me.dc.html", "Desktop.dc.html",
+    "DarkMain.dc.html", "DarkChat.dc.html", "DarkCode.dc.html", "DarkModel.dc.html"
+  ],
+  "notes": {
+    "row1": {"x": 0, "y": -300, "text": "Handy · hell · Kernabläufe", "kind": "title1", "maxW": 2270},
+    "row2": {"x": 0, "y": 900, "text": "Weitere Bildschirme · Desktop", "kind": "title1", "maxW": 2690},
+    "row3": {"x": 0, "y": 2084, "text": "Dunkel", "kind": "title1", "maxW": 1800},
+    "hint": {"x": 2350, "y": 0, "w": 320, "text": "Klick-Prototyp: Play drücken und durch die Tab-Leiste navigieren. Interaktiv: Chat (＋, Modus-Chips, Besser so, Vergleichen), Code (Tabs, Änderungen annehmen), Modell (Jetzt trainieren), Ich (Darstellung). Alle Zahlen sind Beispieldaten.", "fill": "blue", "size": "m"}
+  },
+  "designSystems": []
+}

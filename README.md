@@ -1,51 +1,64 @@
-# Personal AI
+# Personal AI 2.0
 
-KI-Web-App für zunächst 2–5 getrennte Nutzer mit Cloudflare Worker, D1-Gedächtnis und einem serverseitig angebundenen OpenAI-kompatiblen Modellserver. Das bestehende Repository und vorhandene Daten bleiben erhalten. Die neue Oberfläche ist für das iPhone und die Installation auf dem Home-Bildschirm vorbereitet. Für den Mehrbenutzerbetrieb muss Cloudflare Access tatsächlich eingerichtet und geprüft sein; ein gemeinsamer Token ist dafür kein Ersatz.
+Eine installierbare KI-App für Freunde, Familie und ausgewählte Personen (iPhone, Android, iPad, Desktop) mit einem **eigenen Modell, das von allen lernt**. Die Kosten sind fest gedeckelt: Cloudflare kostenlos, Modal mit 30 $ Gratis-Guthaben pro Monat plus **höchstens 10 €**, die du selbst festlegst.
 
-Geplant sind zusätzlich eine transparente Betreiberverwaltung sowie je Nutzer separat freigegebene Profile und Tagesrückblicke. Die Hintergrundgenerierung bleibt zunächst deaktiviert, bis ein passender Modellanbieter samt Datenschutz und Budget feststeht. Normale Chats verändern keine Modellgewichte. [So unterscheiden sich Gedächtnis, Profile und echtes Training](docs/TRAINING.md).
+- **Unser Modell (Schüler):** Qwen3.6-27B in der Cloud auf **Modal**. Die Grafikkarte läuft nur, wenn jemand fragt.
+- **Lehrer:** ein starkes Coding-Modell auf Cloudflare Workers AI, im Gratis-Kontingent. Er übernimmt schwere Aufgaben und alles, wofür das Monatsbudget nicht mehr reicht.
+- **Ausgeschaltet vorbereitet:** eine Reserve auf RunPod und ein eigener Rechner über die Brücke.
+- **Anmeldung** per Passkey (Face ID, Fingerabdruck, Geräte-PIN). Neue Personen kommen nur über Einladungslinks dazu.
+- **Ruhiges, flüssiges Design:** Live-Antworten, hell und dunkel, offline-fähige Hülle.
 
-## Windows: lokal starten
+Der Plan steht in [`docs/v2/PLAN.md`](docs/v2/PLAN.md), der Klick-Prototyp in [`docs/v2/prototyp/`](docs/v2/prototyp/). Der alte Stand v0.4 ist im Commit `54dbd23` erreichbar.
 
-Im geklonten Projektordner mit PowerShell 7:
+## Stand
 
-```powershell
-. .\scripts\Enter-Dev.ps1
-.\scripts\Setup-Local.ps1
-npm.cmd run dev
+| Phase | Inhalt | Status |
+|---|---|---|
+| 0–1 | Plan, Klick-Prototyp | ✅ |
+| 2 | Fundament: Passkeys, Einladungen, Chat mit Streaming, Schüler auf Modal mit gedeckeltem Budget (optional RunPod-Reserve oder eigener Server), Lehrer, Router, Kontingente, PWA, Tests, CI | ✅ |
+| 3–4 | Lernen: Feedback, „Besser so“, Few-Shot, Training mit Bewertungshürde | als Nächstes |
+| 5–10 | Coding-Agent, Bilder, Wissensbasis, Deep Research, Handy-Integration, Start | geplant |
+
+## Lokal starten
+
+Du brauchst Node.js 22.12 oder neuer. Die Pakete sind mit npm 11 installiert; ältere npm-Versionen können `npm ci` abbrechen. In dem Fall `npx -y npm@11 ci` verwenden.
+
+```bash
+npm ci
 ```
 
-`Enter-Dev.ps1` verwendet vorhandene Werkzeuge oder die portable Node.js-24-Installation unter `../.tools/`. Es verändert nur den aktuellen Prozess-PATH. `Setup-Local.ps1` installiert fehlende Projektpakete mit `npm ci`, erzeugt eine neue `.dev.vars` mit zufälligem lokalem Token und wendet Migrationen ausschließlich lokal an. Eine vorhandene `.dev.vars` bleibt unverändert. Der Token wird nicht ausgegeben.
+```bash
+cp .dev.vars.example .dev.vars
+```
 
-Öffne die von Wrangler angezeigte lokale URL. Für den vorläufigen Token-Zugang kann der Wert aus `.dev.vars` direkt im lokalen Editor kopiert und unter Einstellungen eingegeben werden. Niemals im Chat, in Screenshots oder im Repository teilen. Die Oberfläche hält den eingegebenen Token nur im Arbeitsspeicher der geöffneten Seite; nach einem Neuladen ist eine erneute Eingabe nötig. In der Produktion soll Cloudflare Access diese manuelle Anmeldung ersetzen.
+```bash
+npm run db:migrate:local
+```
 
-Das lokale Setup stellt keine Modellverbindung her. Eine offline GPU bleibt offline. `npm test` verwendet lokale Testantworten und benötigt keine RunPod-Zugangsdaten.
+```bash
+PA_OFFLINE=1 npm run dev
+```
+
+- `PA_OFFLINE=1` schaltet die Verbindung zu Workers AI aus. Der Lehrer antwortet dann nicht, alles andere läuft lokal. Ohne die Variable braucht der Start ein `wrangler login`.
+- Beim ersten Öffnen fragt die App nach dem **Einrichtungscode**: dem `SETUP_TOKEN` aus `.dev.vars`. Wer sich damit anmeldet, wird Betreiber und kann unter „Ich“ Einladungen erzeugen.
+- Unser Modell anschließen: [`modal/README.md`](modal/README.md).
+- Die Komponenten-Galerie liegt unter `/dev/galerie`.
 
 ## Prüfen
 
-```powershell
-npm.cmd run check
-npm.cmd test
-npm.cmd run build
-.\scripts\Verify-Deployment.ps1
+```bash
+npm run check
 ```
 
-Der Build ist ein Wrangler-Probelauf und veröffentlicht nichts. Für Browser-Tests wird Microsoft Edge auf Windows verwendet, wenn vorhanden; andernfalls einmal `npx.cmd playwright install chromium` ausführen. Der Deployment-Prüflauf liest nur Oberfläche, Health und den Schutz der Speicher-API. Er sendet keine Chat-Nachricht und belegt keine Modellbereitschaft.
+Das führt Typprüfung, Worker-Tests (lokale D1, simulierter Schüler und Lehrer, echte Passkey-Abläufe mit Software-Authenticator), Build und Größenbudget aus. Das Budget liegt bei höchstens 150 KB JavaScript und 30 KB CSS (gzip). Dieselben Schritte laufen in GitHub Actions (`.github/workflows/check.yml`).
 
-## Was wo gespeichert wird
+## Doku
 
-- **Erinnerungen:** D1-Tabelle `ai_memories`, Kategorie `memory`, mit serverseitiger Nutzerzuordnung. Speichern, Laden und dauerhaftes Löschen laufen über die API.
-- **Chat:** D1-Tabelle `chat_messages`, getrennt von dauerhaften Fakten. Gespräche sind über die nutzerbezogene Übersicht wieder aufrufbar. Aktueller Gesprächsschlüssel im Browser; Nachrichten liegen serverseitig. Ein neuer Chat löscht alte Gespräche nicht automatisch.
-- **Projekte und Aufgaben:** weiterhin lokale Browserdaten und entsprechend gekennzeichnet. Agenten und Dateianalyse sind noch keine ausführenden Werkzeuge.
-- **Alte Browser-Erinnerungen:** bleiben erhalten und lassen sich separat exportieren. Kein automatischer Upload.
-
-Die angezeigten Erinnerungen und der verwendete Modellkontext sind begrenzt. Ein Browser-Export geladener Erinnerungen ist kein vollständiges Datenbank-Backup. Für Datenschutz und eine spätere vollständige Export-/Aufbewahrungsfunktion siehe [Betrieb und Deployment](docs/DEPLOYMENT.md).
-
-## iPhone
-
-Nach sicherer Bereitstellung die Website in Safari öffnen, anmelden und **Teilen → Zum Home-Bildschirm** wählen. Die installierte Web-App verwendet ein eigenes Symbol und öffnet ohne Browserleiste. Die API und das KI-Modell benötigen eine Internetverbindung. Das Home-Screen-Symbol startet keinen GPU-Server.
-
-## Produktionsstatus und nächste Schritte
-
-Der beim Neuaufsetzen geprüfte Live-Worker liefert Oberfläche und Health aus, schützt die Speicher-API aber noch mit dem gemeinsamen App-Token. Im geprüften Deployment fehlt `VLLM_BASE_URL`; Cloudflare Access ist im Konto noch nicht aktiviert. Eine echte Modellantwort ist bei ausgeschalteter GPU nicht verifiziert.
-
-[Diagnose vom 26.10.2026](docs/DIAGNOSE-2026-10-26.md) · [Sicher bereitstellen und verifizieren](docs/DEPLOYMENT.md) · [Modellbetrieb und Budget für 2–5 Nutzer](docs/COST-OPTIONS.md)
+| Datei | Inhalt |
+|---|---|
+| [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Aufbau, Datenfluss, Sicherheit |
+| [`docs/BETRIEB.md`](docs/BETRIEB.md) | Erstes Deployment, Secrets, Updates, Kostenschutz |
+| [`modal/README.md`](modal/README.md) | Unser Modell auf Modal (Standard) |
+| [`docs/RESERVE-RUNPOD.md`](docs/RESERVE-RUNPOD.md) | Optional: Reserve auf RunPod (derzeit aus) |
+| [`docs/EIGENER-SERVER.md`](docs/EIGENER-SERVER.md) | Optional: eigener Rechner über die Brücke |
+| [`docs/v2/SETUP-SCHRITTE.md`](docs/v2/SETUP-SCHRITTE.md) | Deine einmaligen Schritte (Konten, Kosten stoppen) |

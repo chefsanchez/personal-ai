@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Code-Modus Desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF;--ok:#18794A;--okbg:#E6F4EC;--bad:#B42318;--badbg:#FCEBEA;--code:#F6F6F3}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10;--ok:#4CC38A;--okbg:#14301F;--bad:#FF8A80;--badbg:#3A1714;--code:#141417}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.app *{box-sizing:border-box}
+.mono{font-family:'SF Mono',ui-monospace,Menlo,'Roboto Mono',monospace}
+</style>
+</helmet>
+<div class="app {{theme}}" style="min-height: 800px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif">
+  <nav style="flex: 1 1 220px; max-width: 100%; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--line)" aria-label="Hauptnavigation">
+    <span style="display: flex; align-items: center; gap: 10px; padding: 0 10px 16px; font-size: 17px; font-weight: 700"><span style="width: 28px; height: 28px; border-radius: 8px; background: var(--accent)" aria-hidden="true"></span>Personal AI</span>
+    <a href="Main.dc.html" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px">Heute</a>
+    <a href="Chat.dc.html" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px">Chats</a>
+    <a href="Desktop.dc.html" aria-current="page" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px; font-weight: 600; background: var(--soft); color: var(--accent)">Code</a>
+    <a href="Wissen.dc.html" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px">Wissen</a>
+    <a href="Model.dc.html" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px">Unser Modell</a>
+    <a href="Me.dc.html" style="min-height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 10px; font-size: 15px">Ich</a>
+    <span style="margin-top: 20px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px">Repos</span>
+    <span class="mono" style="min-height: 34px; padding: 0 12px; display: flex; align-items: center; font-size: 13px">todo-app</span>
+    <span class="mono" style="min-height: 34px; padding: 0 12px; display: flex; align-items: center; font-size: 13px; color: var(--muted)">personal-ai</span>
+    <span class="mono" style="min-height: 34px; padding: 0 12px; display: flex; align-items: center; font-size: 13px; color: var(--muted)">uni-skripte</span>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 24px; border-bottom: 1px solid var(--line)">
+      <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 22px; font-weight: 700">Tests erweitern und Zeitzonen-Bug fixen</h1><span class="mono" style="font-size: 12px; color: var(--muted)">todo-app · agent/tests-erweitern · Unser Modell v7</span></div>
+      <div style="flex: 0 1 260px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: var(--muted)">Schritt 7 von 25 · 12 von 14 Tests grün</span><span style="height: 6px; border-radius: 3px; background: var(--line); overflow: hidden"><span style="display: block; width: 86%; height: 6px; background: var(--accent)"></span></span></div>
+      <button style="min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line); font-size: 14px; font-weight: 600">Lehrer fragen</button>
+      <button style="min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--accent); color: var(--on); font-size: 14px; font-weight: 600">PR erstellen</button>
+    </header>
+
+    <div style="flex: 1; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 24px 24px; align-items: stretch">
+      <section style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line)" aria-label="Agent">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Agent</h2>
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 20px">
+          <li><span class="mono" style="color: var(--muted); font-size: 12px">4</span> Tests laufen lassen: 12 grün, 2 rot.</li>
+          <li><span class="mono" style="color: var(--muted); font-size: 12px">5</span> 3 Lösungskandidaten erzeugt. Die Tests wählen Kandidat B.</li>
+          <li><span class="mono" style="color: var(--muted); font-size: 12px">6</span> Typprüfung und Lint: sauber.</li>
+          <li><span class="mono" style="color: var(--muted); font-size: 12px">7</span> Warte auf deine Freigabe der Änderungen.</li>
+        </ol>
+        <label style="margin-top: auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--bg)">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Anweisung an den Agenten</span>
+          <input placeholder="Anweisung an den Agenten" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 15px">
+        </label>
+      </section>
+
+      <section style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); overflow: hidden" aria-label="Änderungen">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line)"><span class="mono" style="font-size: 13px">src/store.ts</span><span style="font-size: 13px; color: var(--muted)">2 Änderungen</span></div>
+        <pre class="mono" style="margin: 0; flex: 1; font-size: 13px; line-height: 21px; background: var(--code); overflow-x: auto"><span style="display: block; padding: 0 16px; color: var(--muted)"> 41  export function toggle(id: string) {</span><span style="display: block; padding: 0 16px; background: var(--badbg); color: var(--bad)">-42    todos[id].done = !todos[id].done</span><span style="display: block; padding: 0 16px; background: var(--okbg); color: var(--ok)">+42    if (!todos[id]) throw new Error("unknown id")</span><span style="display: block; padding: 0 16px; background: var(--okbg); color: var(--ok)">+43    todos[id].done = !todos[id].done</span><span style="display: block; padding: 0 16px; color: var(--muted)"> 44  }</span><span style="display: block; padding: 0 16px; color: var(--muted)"> 45</span><span style="display: block; padding: 0 16px; color: var(--muted)"> 46  export function filterByDate(d: Date, day: number) {</span><span style="display: block; padding: 0 16px; background: var(--badbg); color: var(--bad)">-47    return d.getDate() === day</span><span style="display: block; padding: 0 16px; background: var(--okbg); color: var(--ok)">+47    return toZoned(d, tz).day === day</span><span style="display: block; padding: 0 16px; color: var(--muted)"> 48  }</span></pre>
+        <div style="display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line)">
+          <button style="min-height: 40px; padding: 0 18px; border-radius: 20px; background: var(--accent); color: var(--on); font-size: 14px; font-weight: 600">Alle annehmen</button>
+          <button style="min-height: 40px; padding: 0 18px; border-radius: 20px; border: 1px solid var(--line); font-size: 14px; font-weight: 600">Einzeln prüfen</button>
+        </div>
+      </section>
+
+      <section style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px" aria-label="Vorschau und Tests">
+        <div style="border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: #FFFFFF; color: #1C1C1E">
+          <div style="padding: 8px 12px; font-size: 12px; color: #6E6E73; border-bottom: 1px solid #E8E8E4">Vorschau · isoliert</div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px"><strong style="font-size: 17px">Meine Aufgaben</strong><span>☑ Tests schreiben</span><span>☐ Filter nach Datum</span></div>
+        </div>
+        <ul class="mono" style="list-style: none; margin: 0; padding: 0; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px">
+          <li style="display: flex; gap: 8px; min-height: 38px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line)"><span style="color: var(--ok); font-weight: 700">✓</span>adds a todo</li>
+          <li style="display: flex; gap: 8px; min-height: 38px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line)"><span style="color: var(--ok); font-weight: 700">✓</span>toggles done</li>
+          <li style="display: flex; gap: 8px; min-height: 38px; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line)"><span style="color: var(--bad); font-weight: 700">✗</span>rejects unknown id</li>
+          <li style="display: flex; gap: 8px; min-height: 38px; align-items: center; padding: 0 12px"><span style="color: var(--bad); font-weight: 700">✗</span>filters by date in Berlin</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.dark ? 'dark' : '' };
+  }
+}
+</script>
+</body>
+</html>
