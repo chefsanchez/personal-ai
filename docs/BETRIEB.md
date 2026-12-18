@@ -14,7 +14,7 @@ Der Worker „personal-ai“ ist im Cloudflare-Dashboard mit diesem GitHub-Repo 
 
 Einmalig im Dashboard einrichten:
 
-1. **Datenbank anlegen:** Storage & Databases → D1 → „Create“, Name `personal-ai-v2`. Die angezeigte **Database ID** in `wrangler.jsonc` anstelle von `00000000-…` eintragen (die ID ist kein Geheimnis). Die alte Datenbank `personal-ai-db` bleibt unberührt als Sicherung.
+1. **Datenbank anlegen:** Storage & Databases → D1 → „Create“, Name `personal-ai-v2`. Die angezeigte **Database ID** in `wrangler.jsonc` anstelle von `00000000-…` eintragen (die ID ist kein Geheimnis). Die alte Datenbank `personal-ai-db` der v0.4 wurde gelöscht und wird nicht mehr gebraucht.
 2. **Secrets setzen:** Workers & Pages → personal-ai → Settings → Variables and Secrets → „Add“, Typ **Secret**:
    - `SETUP_TOKEN` (mindestens 16 Zeichen, nur für die allererste Anmeldung)
    - `STUDENT_KEY` (mindestens 24 Zeichen, derselbe Wert wie das GitHub-Secret für Modal)
