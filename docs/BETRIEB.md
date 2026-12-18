@@ -8,7 +8,29 @@
 - **Eigener Rechner** (optional): Es fallen keine Cloud-Kosten an, nur Strom.
 - Es gibt keine kostenpflichtigen Bibliotheken, keine weiteren Anbieter und keine Analyse-Dienste.
 
-## Erstes Deployment
+## Ausliefern über Cloudflare (Workers Builds) – der gewählte Weg
+
+Der Worker „personal-ai“ ist im Cloudflare-Dashboard mit diesem GitHub-Repo verbunden. Jeder Push auf `main` geht damit automatisch live; Pushes auf andere Branches laden nur eine Vorschau-Version hoch, die nicht live geht.
+
+Einmalig im Dashboard einrichten:
+
+1. **Datenbank anlegen:** Storage & Databases → D1 → „Create“, Name `personal-ai-v2`. Die angezeigte **Database ID** in `wrangler.jsonc` anstelle von `00000000-…` eintragen (die ID ist kein Geheimnis). Die alte Datenbank `personal-ai-db` bleibt unberührt als Sicherung.
+2. **Secrets setzen:** Workers & Pages → personal-ai → Settings → Variables and Secrets → „Add“, Typ **Secret**:
+   - `SETUP_TOKEN` (mindestens 16 Zeichen, nur für die allererste Anmeldung)
+   - `STUDENT_KEY` (mindestens 24 Zeichen, derselbe Wert wie das GitHub-Secret für Modal)
+   - `STUDENT_URL` (Adresse aus dem Lauf „Modal ausrollen“; kann auch später kommen)
+3. **Build-Einstellungen:** Workers & Pages → personal-ai → Settings → Builds:
+   - Build command: `npm ci && npm run build`
+   - Deploy command: `npm run deploy:cloudflare` (wendet neue Migrationen an und liefert dann aus)
+   - Non-production branch deploy command: `npx wrangler versions upload`
+   - Root directory: leer lassen
+   - Die Node-Version (24, mit npm 11) kommt aus der Datei `.node-version`.
+
+Bricht der Build bei den Migrationen mit einem Rechtefehler ab, fehlt dem Build-Token „D1: Edit“. Dann unter Settings → Builds → API token ein Token mit „Edit Cloudflare Workers“ und zusätzlich „D1: Edit“ wählen.
+
+Variablen aus `wrangler.jsonc` überschreiben beim Ausliefern die Klartext-Variablen im Dashboard. Secrets bleiben erhalten.
+
+## Erstes Deployment von Hand (Alternative)
 
 Voraussetzung: `npx wrangler login`, oder ein API-Token mit „Edit Cloudflare Workers“, „D1: Edit“ und „Workers AI: Read“ als `CLOUDFLARE_API_TOKEN`.
 

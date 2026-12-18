@@ -1,17 +1,17 @@
 # Graph Report - personal-ai  (2026-12-18)
 
 ## Corpus Check
-- 76 files · ~50,920 words
+- 76 files · ~51,212 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: .example 2, (none) 2, .jsonc 1)
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .example 2, .jsonc 1)
 
 ## Summary
-- 627 nodes · 1309 edges · 30 communities (26 shown, 4 thin omitted)
+- 629 nodes · 1311 edges · 30 communities (26 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8200ff1f`
+- Built from commit: `e48b35ba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - auth.ts
 - helpers.ts
 - compilerOptions
-- StudentBridge
+- main.tsx
 - serve.py
 - scripts
 - Betrieb
@@ -50,22 +50,22 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Icon()` - 24 edges
 2. `api()` - 21 edges
-3. `MeScreen()` - 19 edges
-4. `HttpError` - 19 edges
-5. `Chat()` - 19 edges
+3. `Chat()` - 19 edges
+4. `MeScreen()` - 19 edges
+5. `HttpError` - 19 edges
 6. `App()` - 18 edges
-7. `StudentBridge` - 17 edges
-8. `scripts` - 16 edges
-9. `ErrorNotice()` - 14 edges
-10. `toast()` - 14 edges
+7. `scripts` - 17 edges
+8. `StudentBridge` - 17 edges
+9. `toast()` - 14 edges
+10. `ErrorNotice()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Ablauf einer Chat-Nachricht` --references--> `route()`  [INFERRED]
   docs/ARCHITEKTUR.md → src/worker/ai/router.ts
-- `Ausführung des Schülers` --references--> `StudentBridge`  [INFERRED]
-  docs/v2/PLAN.md → src/worker/bridge/student-bridge.ts
 - `Oberfläche` --references--> `FrameBuffer`  [INFERRED]
   docs/ARCHITEKTUR.md → src/web/lib/stream-buffer.ts
+- `Ausführung des Schülers` --references--> `StudentBridge`  [INFERRED]
+  docs/v2/PLAN.md → src/worker/bridge/student-bridge.ts
 - `Ordner` --references--> `StudentBridge`  [INFERRED]
   docs/ARCHITEKTUR.md → src/worker/bridge/student-bridge.ts
 - `Harness` --calls--> `createApp()`  [EXTRACTED]
@@ -78,7 +78,7 @@
 
 ### Community 0 - "app.tsx"
 Cohesion: 0.06
-Nodes (84): preact, ApiError, ChatRequest, ConversationDetail, ConversationSummary, InviteInfo, Me, MeResponse (+76 more)
+Nodes (85): preact, ApiError, AuthState, ChatEvent, ChatMessage, ChatRequest, ConversationDetail, ConversationSummary (+77 more)
 
 ### Community 1 - "connector.mjs"
 Cohesion: 0.11
@@ -94,27 +94,27 @@ Nodes (30): env, name, runs-on, steps, timeout-minutes, concurrency, cancel-in-p
 
 ### Community 5 - "chat.ts"
 Cohesion: 0.07
-Nodes (61): Role, accountState(), awakeUntil(), bookActivity(), bookStudentActivity(), BudgetAccount, BudgetConfig, budgetConfig() (+53 more)
+Nodes (59): accountState(), awakeUntil(), bookActivity(), bookStudentActivity(), BudgetAccount, BudgetConfig, budgetConfig(), BudgetState (+51 more)
 
 ### Community 6 - "Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €"
-Cohesion: 0.11
-Nodes (18): 1. Funktionen, 2. Lehrer und Schüler im Detail, 3. Coding-Agent im Detail (`src/web/code/`, `src/worker/agent/`), 3b. Die weiteren Features, technisch, 4. Design: ruhig und hochwertig, 4b. Qualitätsprogramm: flüssig und ohne Bugs, 5. Technik, 6. Phasen (+10 more)
+Cohesion: 0.09
+Nodes (20): Ordner, 1. Funktionen, 2. Lehrer und Schüler im Detail, 3. Coding-Agent im Detail (`src/web/code/`, `src/worker/agent/`), 3b. Die weiteren Features, technisch, 4. Design: ruhig und hochwertig, 4b. Qualitätsprogramm: flüssig und ohne Bugs, 5. Technik (+12 more)
 
 ### Community 7 - "auth.ts"
 Cohesion: 0.08
-Nodes (46): hono, AuthState, SessionInfo, createApp(), app, scheduled(), base64url(), encoder (+38 more)
+Nodes (46): hono, Role, createApp(), app, scheduled(), base64url(), encoder, randomToken() (+38 more)
 
 ### Community 8 - "helpers.ts"
 Cohesion: 0.09
-Nodes (27): vitest, ChatEvent, loginVia(), registerVia(), b64url(), Cbor, cbor(), concat() (+19 more)
+Nodes (26): vitest, loginVia(), registerVia(), b64url(), Cbor, cbor(), concat(), derSignature() (+18 more)
 
 ### Community 9 - "compilerOptions"
 Cohesion: 0.06
 Nodes (31): compilerOptions, exactOptionalPropertyTypes, isolatedModules, module, moduleResolution, noEmit, noFallthroughCasesInSwitch, noImplicitOverride (+23 more)
 
-### Community 10 - "StudentBridge"
+### Community 10 - "main.tsx"
 Cohesion: 0.12
-Nodes (10): Ablauf einer Chat-Nachricht, Architektur, Brückenprotokoll (JSON-Textnachrichten), Oberfläche, Ordner, Sicherheit, Unser Modell: Hauptweg und Reserve, Überblick (+2 more)
+Nodes (13): Ablauf einer Chat-Nachricht, Architektur, Brückenprotokoll (JSON-Textnachrichten), Oberfläche, Sicherheit, Unser Modell: Hauptweg und Reserve, Überblick, FrameBuffer (+5 more)
 
 ### Community 11 - "serve.py"
 Cohesion: 0.13
@@ -122,11 +122,11 @@ Nodes (5): adapter_modules(), download(), main(), serve(), vllm_command()
 
 ### Community 12 - "scripts"
 Cohesion: 0.12
-Nodes (16): scripts, build, check, connector, db:migrate:local, db:migrate:remote, deploy, dev (+8 more)
+Nodes (17): scripts, build, check, connector, db:migrate:local, db:migrate:remote, deploy, deploy:cloudflare (+9 more)
 
 ### Community 13 - "Betrieb"
-Cohesion: 0.29
-Nodes (7): Bekannte Hinweise, Betrieb, Einstellungen (`wrangler.jsonc` → `vars`), Erstes Deployment, Kostenschutz – zuerst, Updates, Wartung
+Cohesion: 0.25
+Nodes (8): Ausliefern über Cloudflare (Workers Builds) – der gewählte Weg, Bekannte Hinweise, Betrieb, Einstellungen (`wrangler.jsonc` → `vars`), Erstes Deployment von Hand (Alternative), Kostenschutz – zuerst, Updates, Wartung
 
 ### Community 14 - "Unser Modell auf dem eigenen Server"
 Cohesion: 0.29
@@ -149,8 +149,8 @@ Cohesion: 0.40
 Nodes (5): Doku, Lokal starten, Personal AI 2.0, Prüfen, Stand
 
 ### Community 21 - "prompt.ts"
-Cohesion: 0.15
-Nodes (18): ChatMessage, ChatMode, ModelKind, RouteReason, UiMessage, asData(), fitHistory(), MAX_CONTEXT_CHARS (+10 more)
+Cohesion: 0.18
+Nodes (15): ChatMode, RouteReason, asData(), fitHistory(), MAX_CONTEXT_CHARS, MAX_CONTEXT_MESSAGES, MAX_MESSAGE_CHARS, systemPrompt() (+7 more)
 
 ### Community 22 - "dependencies"
 Cohesion: 0.18
@@ -186,17 +186,17 @@ Nodes (5): allowScripts, esbuild@0.28.1, esbuild@0.28.2, workerd@1.20261210.1, w
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `StudentBridge` connect `StudentBridge` to `chat.ts`, `Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €`, `auth.ts`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `Architektur` connect `main.tsx` to `Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €`?**
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
 - **Should `app.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.060652395514780834 - nodes in this community are weakly interconnected._
-- **Why does `hono` connect `auth.ts` to `chat.ts`, `dependencies`, `package.json`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _Cohesion score 0.06253369272237197 - nodes in this community are weakly interconnected._
+- **Why does `StudentBridge` connect `Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €` to `chat.ts`, `auth.ts`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Should `connector.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.11333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `hono` connect `auth.ts` to `chat.ts`, `dependencies`, `package.json`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `app` be split into smaller, more focused modules?**
   _Cohesion score 0.07096774193548387 - nodes in this community are weakly interconnected._
 - **Should `chat.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06918918918918919 - nodes in this community are weakly interconnected._
-- **Should `Personal AI 2.0 – eigenes Coding-Modell, das von einem Lehrer lernt, für 0 €` be split into smaller, more focused modules?**
-  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07229832572298325 - nodes in this community are weakly interconnected._

@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797627965.6974344,
-    "seen": 1797628542.8612487,
-    "ast_hash": "e4a37d44fd50efce66cf7af1393b4c02",
+    "mtime": 1797632356.7669926,
+    "seen": 1797632375.3695982,
+    "ast_hash": "dd6e37f06196bb7af307e10bb7ce9397",
     "semantic_hash": ""
   },
   "README.md": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "docs/v2/SETUP-SCHRITTE.md": {
-    "mtime": 1797630854.1900146,
-    "seen": 1797630873.3643837,
-    "ast_hash": "e0d9c04db2a0c61833e549fc587efb8d",
+    "mtime": 1797632367.4872262,
+    "seen": 1797632375.3706877,
+    "ast_hash": "20b763234394db95435dee8b7cd3a34f",
     "semantic_hash": ""
   },
   "docs/v2/prototyp/Chat.dc.html": {
@@ -522,9 +522,9 @@
     "semantic_hash": ""
   },
   "docs/BETRIEB.md": {
-    "mtime": 1797630845.159265,
-    "seen": 1797630873.3643641,
-    "ast_hash": "79ee76ffb5b031b90a6a27bab7121460",
+    "mtime": 1797632373.8095927,
+    "seen": 1797632375.3706412,
+    "ast_hash": "74967873b81861652dfca358e821979d",
     "semantic_hash": ""
   },
   "docs/EIGENER-SERVER.md": {

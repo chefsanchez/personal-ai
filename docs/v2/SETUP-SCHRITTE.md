@@ -42,4 +42,4 @@ Für `wrangler deploy` aus der Cloud-Sitzung oder aus GitHub Actions: unter „M
 
 ## Danach: erstes Deployment
 
-Die Befehle stehen in `docs/BETRIEB.md` (Datenbank anlegen, zwei Secrets setzen, `npm run deploy`).
+Gewählt: **Cloudflare baut und liefert selbst aus** (Workers Builds, über die bestehende GitHub-Verbindung). Die Klicks dafür stehen in `docs/BETRIEB.md` unter „Ausliefern über Cloudflare“: D1-Datenbank `personal-ai-v2` anlegen und ihre ID an Claude geben, drei Secrets setzen, Build- und Deploy-Befehl eintragen. Sobald der Pull Request in `main` landet, ersetzt die neue App die alte v0.4.
