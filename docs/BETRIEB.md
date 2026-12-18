@@ -20,7 +20,7 @@ Einmalig im Dashboard einrichten:
    - `STUDENT_KEY` (mindestens 24 Zeichen, derselbe Wert wie das GitHub-Secret für Modal)
    - `STUDENT_URL` (Adresse aus dem Lauf „Modal ausrollen“; kann auch später kommen)
 3. **Build-Einstellungen:** Workers & Pages → personal-ai → Settings → Builds:
-   - Build command: `npm ci && npm run build`
+   - Build command: `npm run build` (Cloudflare installiert die Pakete vorher selbst mit `npm clean-install`)
    - Deploy command: `npm run deploy:cloudflare` (wendet neue Migrationen an und liefert dann aus)
    - Non-production branch deploy command: `npx wrangler versions upload`
    - Root directory: leer lassen
