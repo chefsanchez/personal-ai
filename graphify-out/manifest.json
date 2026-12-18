@@ -1,0 +1,230 @@
+{
+  ".github/workflows/check.yml": {
+    "mtime": 1797620105.6445858,
+    "seen": 1797620158.5078151,
+    "ast_hash": "ecc10ca5a738140fdc0537136efd6b3d",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1797620105.6450098,
+    "seen": 1797620158.5078206,
+    "ast_hash": "89ec031100ef3d45433aeb7095080e3e",
+    "semantic_hash": ""
+  },
+  "public/app.js": {
+    "mtime": 1797620105.6452544,
+    "seen": 1797620158.5078228,
+    "ast_hash": "4df04853bb1b8fe5a38a82bed3302342",
+    "semantic_hash": ""
+  },
+  "public/styles.css": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078244,
+    "ast_hash": "88558cd67c10edc73fb54cd43551f768",
+    "semantic_hash": ""
+  },
+  "public/sw.js": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078254,
+    "ast_hash": "c19b75b6da1129573da92e1fdfdc65f0",
+    "semantic_hash": ""
+  },
+  "scripts/Enter-Dev.ps1": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.507826,
+    "ast_hash": "32c0eca44e83ab01180abf8dd5ca246c",
+    "semantic_hash": ""
+  },
+  "scripts/Setup-Local.ps1": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078275,
+    "ast_hash": "8ad3b62a8b833771e27cc32540f1c7de",
+    "semantic_hash": ""
+  },
+  "scripts/Switch-Provider.ps1": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078282,
+    "ast_hash": "422e34bdd2946f4ab5d3a7ae7a4347bb",
+    "semantic_hash": ""
+  },
+  "scripts/Verify-Deployment.ps1": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078292,
+    "ast_hash": "835b9cad99aeab345664dfbdcc44f40a",
+    "semantic_hash": ""
+  },
+  "scripts/browser-harness.mjs": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078304,
+    "ast_hash": "65c9c931b7cc9a1054022ac5f0391018",
+    "semantic_hash": ""
+  },
+  "scripts/check-syntax.mjs": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.507831,
+    "ast_hash": "0363c4873623c24c10a79908a5c20a8f",
+    "semantic_hash": ""
+  },
+  "scripts/cloudflare-audit.mjs": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078323,
+    "ast_hash": "1e74642efe19b0d73c910041baa9e183",
+    "semantic_hash": ""
+  },
+  "scripts/generate-icons.mjs": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.507833,
+    "ast_hash": "3f7c9cb4224061c17c0ef85ae0794901",
+    "semantic_hash": ""
+  },
+  "scripts/switch-provider.sh": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.5078342,
+    "ast_hash": "e02039ea2002fbd487772f70aa21592d",
+    "semantic_hash": ""
+  },
+  "src/auth.js": {
+    "mtime": 1797620105.6466262,
+    "seen": 1797620158.507835,
+    "ast_hash": "2dffeca24da5026c36e60f12c529dbf9",
+    "semantic_hash": ""
+  },
+  "src/index.js": {
+    "mtime": 1797620105.6468,
+    "seen": 1797620158.5078356,
+    "ast_hash": "3add66bd01f9482b538216a2ca85d96c",
+    "semantic_hash": ""
+  },
+  "src/policy.js": {
+    "mtime": 1797620105.6468,
+    "seen": 1797620158.5078366,
+    "ast_hash": "ed2259089664b4d15406bbd7a846b4cf",
+    "semantic_hash": ""
+  },
+  "src/worker.js": {
+    "mtime": 1797620105.6468,
+    "seen": 1797620158.5078375,
+    "ast_hash": "1e46b338e79b20b5db2c3f8226663a73",
+    "semantic_hash": ""
+  },
+  "test/admin.test.js": {
+    "mtime": 1797620105.6468,
+    "seen": 1797620158.5078382,
+    "ast_hash": "17d7a10f6aba8d59f619669ff613771d",
+    "semantic_hash": ""
+  },
+  "test/browser.test.js": {
+    "mtime": 1797620105.646981,
+    "seen": 1797620158.507839,
+    "ast_hash": "4db1e29541cdfa5292b17631e1bfa9f1",
+    "semantic_hash": ""
+  },
+  "test/runtime.test.js": {
+    "mtime": 1797620105.646981,
+    "seen": 1797620158.5078397,
+    "ast_hash": "44453f557eab517229eb6a783a7590d1",
+    "semantic_hash": ""
+  },
+  "test/worker.test.js": {
+    "mtime": 1797620105.646981,
+    "seen": 1797620158.5078404,
+    "ast_hash": "b6d46b0a69be0187ac71cbd104cb1004",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797620105.6445858,
+    "seen": 1797620158.5078418,
+    "ast_hash": "0d486f80e095dcb624d4256d2d628dff",
+    "semantic_hash": ""
+  },
+  "UEBERGABE_AN_CODEX.md": {
+    "mtime": 1797620105.6445858,
+    "seen": 1797620158.5078425,
+    "ast_hash": "403866dd8377108fec797df950591984",
+    "semantic_hash": ""
+  },
+  "docs/CODEX-HANDOVER-2026-10-27.md": {
+    "mtime": 1797620105.6445858,
+    "seen": 1797620158.5078433,
+    "ast_hash": "cce2fe68e7e6325dc238a021bca461f8",
+    "semantic_hash": ""
+  },
+  "docs/COST-OPTIONS.md": {
+    "mtime": 1797620105.6447806,
+    "seen": 1797620158.5078442,
+    "ast_hash": "03b115f60a061fc6041b9ba084ebc9dc",
+    "semantic_hash": ""
+  },
+  "docs/DEPLOYMENT.md": {
+    "mtime": 1797620105.6447806,
+    "seen": 1797620158.507845,
+    "ast_hash": "828680d565a61bd9aceb246af31d39cb",
+    "semantic_hash": ""
+  },
+  "docs/DIAGNOSE-2026-10-26.md": {
+    "mtime": 1797620105.6447806,
+    "seen": 1797620158.5078454,
+    "ast_hash": "adc18e99b35f8aea9637d594dd172597",
+    "semantic_hash": ""
+  },
+  "docs/OPENROUTER-SETUP.md": {
+    "mtime": 1797620105.6447806,
+    "seen": 1797620158.5078464,
+    "ast_hash": "6cf3e4a852369a7a255e5e777f19189f",
+    "semantic_hash": ""
+  },
+  "docs/TRAINING.md": {
+    "mtime": 1797620105.6447806,
+    "seen": 1797620158.507847,
+    "ast_hash": "c6b2b36e86fbc9f50b52837b3950c26d",
+    "semantic_hash": ""
+  },
+  "public/index.html": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078478,
+    "ast_hash": "db9736e0d3b8d34fce354752347a0bcb",
+    "semantic_hash": ""
+  },
+  "public/legal.html": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078485,
+    "ast_hash": "12386470de7b4738eafb1fa80d4154cf",
+    "semantic_hash": ""
+  },
+  "public/icons/apple-touch-icon.png": {
+    "mtime": 1797620105.6452544,
+    "seen": 1797620158.5078492,
+    "ast_hash": "004ecbf1e5d190d7cb5ccf6628bc5b0b",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-192.png": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078497,
+    "ast_hash": "81b18ffc55017602c05c6421d9e4ad10",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-512.png": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078506,
+    "ast_hash": "e05d5ee34555c4fde48ceff396c59c79",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-maskable-512.png": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078516,
+    "ast_hash": "4dee72f9a5c94a2708b08b8ee77e8dba",
+    "semantic_hash": ""
+  },
+  "public/icons/icon.svg": {
+    "mtime": 1797620105.6454957,
+    "seen": 1797620158.5078523,
+    "ast_hash": "06318023e7881ff04a6e5d37cb88abd0",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797620105.6450098,
+    "seen": 1797620158.507853,
+    "ast_hash": "5e1925434d1e956933982af93bce7d35",
+    "semantic_hash": ""
+  }
+}
