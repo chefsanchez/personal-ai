@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personal-ai",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Die Oberfläche (Vite-Build) wird als statische Assets ausgeliefert.
+  // Nur API-Pfade laufen zuerst durch den Worker.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/v1/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "personal-ai-v2",
+      // Wird beim ersten Deploy durch die echte ID ersetzt (siehe docs/BETRIEB.md).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Brücke zum eigenen Server: Der Rechner verbindet sich per WebSocket von sich aus.
+  // SQLite-basierte Durable Objects sind im Free Plan enthalten.
+  "durable_objects": {
+    "bindings": [{ "name": "BRIDGE", "class_name": "StudentBridge" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudentBridge"] }],
+  // Workers AI: Lehrer-Modell und Hilfsmodelle, im Free Plan 10.000 Neurons pro Tag.
+  "ai": { "binding": "AI" },
+  "vars": {
+    "APP_NAME": "Personal AI",
+    // Wo der Schüler läuft: "self" = eigener Rechner/Server mit llama.cpp, Ollama oder vLLM,
+    // angebunden über die Brücke (server/connector.mjs) oder eine feste STUDENT_URL;
+    // "modal" = Modal mit Gratis-Guthaben und Guthaben-Wächter.
+    "STUDENT_HOSTING": "self",
+    // Modellname, den der Schüler-Server anbietet (vLLM --served-model-name / Ollama-Name).
+    "STUDENT_BASE_MODEL": "qwen3.6-27b",
+    // Lehrer-Modell auf Workers AI. Wird in Phase 0 am Modellkatalog bestätigt.
+    "TEACHER_MODEL": "@cf/moonshotai/kimi-k2.7-code",
+    "TEACHER_LABEL": "Lehrer",
+    // Geschätzte Neurons pro 1 Mio. Tokens (Eingabe/Ausgabe) für die Kontingent-Buchhaltung.
+    "TEACHER_NEURONS_PER_MTOK_IN": "55000",
+    "TEACHER_NEURONS_PER_MTOK_OUT": "230000",
+    // Tagesgrenze für den Lehrer; Rest der 10.000 Neurons bleibt für Bilder, Sprache und Suche.
+    "TEACHER_DAILY_NEURONS": "8000",
+    // Modal-Guthaben-Wächter (nur bei STUDENT_HOSTING = "modal").
+    "MODAL_MONTHLY_BUDGET_USD": "30",
+    "BUDGET_STOP_RATIO": "0.9",
+    "STUDENT_GPU_USD_PER_HOUR": "1.99",
+    "STUDENT_IDLE_SECONDS": "300",
+    "STUDENT_BOOT_SECONDS": "60",
+    // Kontingent pro Person und Tag.
+    "DAILY_MESSAGE_LIMIT": "200",
+    "DAILY_TEACHER_LIMIT": "20"
+  },
+  // Tägliches Aufräumen alter Sessions, Challenges und Zähler.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true }
+}

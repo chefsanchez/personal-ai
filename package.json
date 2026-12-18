@@ -1,25 +1,55 @@
 {
   "name": "personal-ai",
-  "version": "0.4.0",
+  "version": "2.0.0-alpha.1",
   "private": true,
   "type": "module",
+  "description": "Personal AI 2.0 – eigenes, lernendes Coding-Modell als installierbare Web-App, kostenlos betrieben auf Cloudflare und Modal.",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "wrangler dev --ip 127.0.0.1",
-    "test": "node --test test/*.test.js",
-    "check": "node scripts/check-syntax.mjs",
-    "build": "wrangler deploy --dry-run --outdir .wrangler/build",
-    "db:local": "wrangler d1 migrations apply personal-ai-db --local",
-    "deploy": "wrangler deploy"
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "types": "wrangler types --env-interface Env --strict-vars=false src/worker/worker-configuration.d.ts",
+    "pretypecheck": "npm run types --silent",
+    "typecheck": "tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "size": "node scripts/check-size.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run size",
+    "connector": "node server/connector.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
-    "jose": "^6.2.13"
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "dompurify": "3.5.1",
+    "hono": "5.0.3",
+    "marked": "18.4.2",
+    "preact": "11.3.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "miniflare": "^5.20261023.0-beta",
-    "wrangler": "^4.153.0"
+    "@babel/core": "7.29.21",
+    "@cloudflare/vite-plugin": "1.72.3",
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@playwright/test": "1.66.1",
+    "@preact/preset-vite": "2.10.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2",
+    "workbox-build": "7.4.1",
+    "workbox-window": "7.4.1",
+    "wrangler": "4.176.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261216.1": true,
+    "workerd@1.20261210.1": true
   }
 }

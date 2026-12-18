@@ -11,3 +11,9 @@ playwright-report/
 *.log
 backups/
 graphify-out/cache/
+dist/
+src/worker/worker-configuration.d.ts
+.vite/
+dev-dist/
+__pycache__/
+*.pyc

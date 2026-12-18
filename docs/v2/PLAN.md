@@ -11,18 +11,21 @@ Die alte App (v0.4.0) war ein Chatfenster an einem bezahlten GPU-Server, der fas
 
 **Kern:** ein **eigenes Modell, das jeder anlernen kann, das automatisch dazulernt und beim Programmieren extrem stark ist**. Dazu ein vollwertiger **Coding-Agent**.
 
+> **Änderung vom 18.12.2026 (während Phase 2):** „Unser Modell“ läuft **standardmäßig auf deinem eigenen Rechner**, weil dir das Modal-Guthaben auf Dauer zu knapp ist. Der Rechner verbindet sich über eine **Brücke**: Er baut von sich aus eine WebSocket-Verbindung zu einem Durable Object auf. Dafür sind kein Tunnel, keine Domain und kein offener Port nötig. Modal bleibt als **Alternative** vorbereitet (`modal/serve.py`). Details: `docs/EIGENER-SERVER.md`. Wo unten „Modal“ steht, gilt das nur für diese Alternative.
+
 **Gewählte Modell-Strategie: Lehrer und eigener Schüler.** Grundlage ist die Recherche vom 18.12.2026; Zahlen von Drittseiten werden in Phase 0 an den offiziellen Seiten bestätigt.
 
 | Rolle | Modell | Wo | Warum |
 |---|---|---|---|
-| **Schüler = „Unser Modell“** | **Qwen3.6-27B** (offen, Apache 2.0, mit Bildverständnis) | **Modal**, Gratis-Guthaben von 30 $ pro Monat ohne Kreditkarte | Laut Qwen 77,2 % bei SWE-bench Verified. Dichtes Modell, deshalb gut mit LoRA trainierbar. Eigene Gewichte, echte Lernschritte. |
+| **Schüler = „Unser Modell“** | **Qwen3.6-27B** (offen, Apache 2.0, mit Bildverständnis) | **Eigener Rechner** über die Brücke (Standard); Alternative: **Modal**, Gratis-Guthaben von 30 $ pro Monat ohne Kreditkarte | Laut Qwen 77,2 % bei SWE-bench Verified. Dichtes Modell, deshalb gut mit LoRA trainierbar. Eigene Gewichte, echte Lernschritte. |
 | **Lehrer** | stärkstes offenes Coding-Modell auf Workers AI, **Kimi K2.7-code oder GLM-5.2** (Auswahl in Phase 0) | **Cloudflare Workers AI**, Gratis-Kontingent | Spitzen-Coding für schwere Aufgaben. Liefert geprüfte Lösungen, von denen der Schüler lernt. |
 | Hilfsmodelle | Bilderzeugung (FLUX), Whisper, `bge-m3`-Embeddings | Workers AI | Bilder, Sprache, Suche |
 
-**Konten:** Cloudflare und GitHub hast du schon. **Neu ist nur Modal**, kostenlos und ohne Karte. Dass die Anmeldung dort per GitHub oder Google geht, wird in Phase 0 bestätigt. Kaggle, Groq, Gemini und andere fallen weg.
+**Konten:** Cloudflare und GitHub hast du schon. Mit eigenem Rechner brauchst du **kein neues Konto**. Nur für die Alternative kommt Modal dazu, kostenlos und ohne Karte. Dass die Anmeldung dort per GitHub oder Google geht, wird in Phase 0 bestätigt. Kaggle, Groq, Gemini und andere fallen weg.
 
 **Ehrliche Grenzen:**
-- **Modal-Guthaben:** 30 $ pro Monat reichen grob für etwa 10 GPU-Stunden Betrieb plus 2–4 Trainingsläufe. Der Schüler schläft, wenn niemand ihn braucht. Beim Öffnen der App wird er vorgewärmt, damit der Kaltstart (Sekunden bis etwa 1 Minute) meist nicht spürbar ist. Ist das Monatsguthaben fast aufgebraucht, übernimmt automatisch der Lehrer. Es entstehen nie Kosten.
+- **Eigener Rechner:** Unser Modell antwortet nur, solange dein Rechner läuft; sonst übernimmt automatisch der Lehrer. Wie groß das Modell sein kann, hängt am Grafikspeicher (Tabelle in `docs/EIGENER-SERVER.md`).
+- **Modal-Guthaben** (nur bei der Alternative): 30 $ pro Monat reichen grob für etwa 10 GPU-Stunden Betrieb plus 2–4 Trainingsläufe. Der Schüler schläft, wenn niemand ihn braucht. Beim Öffnen der App wird er vorgewärmt, damit der Kaltstart (Sekunden bis etwa 1 Minute) meist nicht spürbar ist. Ist das Monatsguthaben fast aufgebraucht, übernimmt automatisch der Lehrer. Es entstehen nie Kosten.
 - **Lehrer-Kontingent:** Workers AI gibt 10.000 Neurons pro Tag. Große Lehrer-Modelle sind teuer pro Token, darum nur einige Dutzend schwere Aufgaben pro Tag. Der Router setzt den Lehrer gezielt ein.
 - **Lernen:** Der Schüler lernt durch Training vor allem **Stil, Verhalten und Lösungswege**. **Fakten** lernt er zuverlässiger über Gedächtnis, Wissensbasis und Beispiele.
 - **Coding:** Ausgeführt werden Python, JavaScript/TypeScript, SQL und HTML/CSS im Browser. Andere Sprachen schreibt die KI, kann sie im Browser aber nicht laufen lassen.
@@ -54,7 +57,13 @@ Die alte App (v0.4.0) war ein Chatfenster an einem bezahlten GPU-Server, der fas
 
 ## 2. Lehrer und Schüler im Detail
 
-### Ausführung des Schülers (`modal/serve.py`)
+### Ausführung des Schülers
+
+**Standard: eigener Rechner** (`server/connector.mjs`, Durable Object `StudentBridge`)
+- llama.cpp, Ollama oder vLLM laufen lokal und sind OpenAI-kompatibel. Der Connector meldet sich mit `STUDENT_KEY` bei der Brücke und leitet nur Chat-Anfragen weiter.
+- Es gibt kein Guthaben, also keinen Wächter und kein „wacht auf …“. Ist der Rechner aus, antwortet der Lehrer.
+
+**Alternative: Modal** (`modal/serve.py`)
 - vLLM mit **Qwen3.6-27B in FP8** auf einer 48-GB-GPU (L40S-Klasse) und **LoRA-Adaptern, die sich im laufenden Betrieb wechseln lassen**: neue Version ohne Neustart, alte bleibt für den Rückfall.
 - Der Dienst skaliert auf null, wenn niemand ihn nutzt. Modal-Speicher-Snapshots verkürzen den Kaltstart. Öffnet jemand die App, schickt sie ein Vorwärmsignal; die Leerlaufzeit bis zum Einschlafen ist einstellbar (Standard 5 Minuten).
 - Der Endpunkt ist OpenAI-kompatibel und nur mit einem geheimen Schlüssel erreichbar, den nur der Cloudflare Worker kennt.
@@ -94,7 +103,7 @@ Die alte App (v0.4.0) war ein Chatfenster an einem bezahlten GPU-Server, der fas
 - eigene Beiträge ansehen und zurückziehen
 
 ### Datenschutz
-Trainingsmaterial entsteht nur aus ausdrücklich freigegebenen Beispielen und aus Coding-Läufen von Personen, die das Lernen dafür eingeschaltet haben. Private Chats und private Repos werden nie automatisch genutzt. Anfragen gehen nur an Cloudflare und an euren eigenen Modal-Dienst.
+Trainingsmaterial entsteht nur aus ausdrücklich freigegebenen Beispielen und aus Coding-Läufen von Personen, die das Lernen dafür eingeschaltet haben. Private Chats und private Repos werden nie automatisch genutzt. Anfragen gehen nur an Cloudflare und an euren eigenen Rechner (bzw. euren eigenen Modal-Dienst).
 
 ---
 
@@ -192,13 +201,13 @@ Trainingsmaterial entsteht nur aus ausdrücklich freigegebenen Beispielen und au
 
 ## 5. Technik
 
-Cloudflare läuft im **Free Plan ohne Zahlungsmethode**. Modal läuft im **Starter-Plan ohne Karte**, zusätzlich mit eigenem Guthaben-Wächter. Ein überschrittenes Kontingent führt nur zu Ablehnung, nie zu Kosten.
+Cloudflare läuft im **Free Plan ohne Zahlungsmethode**. Der Schüler läuft auf dem eigenen Rechner; nur bei der Alternative läuft Modal im **Starter-Plan ohne Karte**, zusätzlich mit eigenem Guthaben-Wächter. Ein überschrittenes Kontingent führt nur zu Ablehnung, nie zu Kosten.
 
 | Schicht | Wahl |
 |---|---|
 | Server | Cloudflare Worker mit **Hono** und TypeScript; Durable Objects für Agenten- und Recherche-Sitzungen; Workflows; Cron |
-| KI | **Schüler:** Qwen3.6-27B mit vLLM und LoRA auf Modal. **Lehrer und Hilfsmodelle:** Workers AI. Router, Kontingent- und Guthaben-Buchhaltung im Worker |
-| Training | Modal-Funktion mit Unsloth-QLoRA, zeitgesteuert, mit Bewertungshürde |
+| KI | **Schüler:** Qwen3.6-27B auf dem eigenen Rechner über die Brücke (llama.cpp, Ollama oder vLLM mit LoRA), alternativ vLLM auf Modal. **Lehrer und Hilfsmodelle:** Workers AI. Router, Kontingent- und Guthaben-Buchhaltung im Worker |
+| Training | Unsloth-QLoRA mit Bewertungshürde. Der Trainer **holt** sich Aufträge und Beispiele beim Worker ab und meldet das Ergebnis zurück. Er läuft auf dem eigenen Rechner oder als Modal-Funktion. |
 | Daten | D1: Nutzer, Chats, Gedächtnis, Wissens-Abschnitte mit FTS5, Lehrbeispiele, Modellversionen, Dateien als BLOBs mit Grenzen pro Person |
 | Frontend | Preact, Vite, vite-plugin-pwa, CodeMirror 6; schwere Teile werden erst bei Bedarf in Web Workern geladen |
 | Anmeldung | Passkeys (`@simplewebauthn`), HttpOnly-Session, Einladungslinks, Geräte- und API-Schlüssel |
@@ -227,9 +236,9 @@ migrations/0001_init.sql · test/{worker,e2e,modal} · docs/{ARCHITEKTUR,BETRIEB
    - Alte D1-Datenbank exportieren, Tag `v0.4-legacy` setzen.
    - **Den RunPod-Pod beenden (terminate)**, bei OpenRouter die Aufladung prüfen, Cloudflare im Free Plan ohne Karte.
    - An den offiziellen Seiten bestätigen: Modal-Starter (Guthaben, keine Karte, Anmeldung), GPU-Preise, Lehrer-Modell und Neuron-Preise auf Workers AI, Qwen3.6-27B-Lizenz, Unsloth-Unterstützung und vLLM mit LoRA.
-   - Du: bei Modal anmelden und das Token als Secret hinterlegen (Anleitung kommt von mir).
+   - ~~Du: bei Modal anmelden~~ – nur noch nötig, wenn du die Modal-Alternative willst.
 1. **Klick-Prototyp** aller Bildschirme, danach deine Freigabe.
-2. **Fundament:** Gerüst, CI, D1, Passkeys, Chat mit Streaming, **Schüler auf Modal** mit Vorwärmen und Guthaben-Wächter, **Lehrer und Router**, Galerie und Qualitäts-Checks.
+2. ✅ **Fundament:** Gerüst, CI, D1, Passkeys, Chat mit Streaming, **Schüler über die Brücke zum eigenen Rechner** (Standard) oder auf Modal mit Vorwärmen und Guthaben-Wächter, **Lehrer und Router**, Galerie und Qualitäts-Checks.
 3. **Lernen, Teil 1:** 👍/👎, Besser so, Vergleichen, Lehr-Modus, Few-Shot, Bereich „Unser Modell“.
 4. **Lernen, Teil 2:** Trainings-Funktion, Bereinigung, Destillation vom Lehrer, Bewertungshürde, LoRA-Wechsel im laufenden Betrieb, Rückfall. Erster Lauf mit einem kleinen Startdatensatz.
 5. **Coding-Agent:** Laufzeiten, Schleife, Code-Modus mit Diff und Vorschau, Code-Karte, GitHub, Endpunkt für Editoren, MCP, Code-Interpreter, Artefakte.
@@ -239,7 +248,7 @@ migrations/0001_init.sql · test/{worker,e2e,modal} · docs/{ARCHITEKTUR,BETRIEB
 9. **Handy-Integration:** Siri, Android-Teilen, Kurzbefehle, On-Device-Modus, Sprache.
 10. **Start:**
     - Heute-Ansicht, Betreiberbereich, Rechtliches-Seite, Doku.
-    - `wrangler deploy` und `modal deploy`. Dafür braucht es dein Cloudflare- und Modal-Login oder Tokens mit begrenzten Rechten.
+    - `wrangler deploy`, den Connector auf deinem Rechner einrichten (bei der Alternative `modal deploy`). Dafür braucht es dein Cloudflare-Login oder ein Token mit begrenzten Rechten.
 
 Das Qualitätsprogramm läuft ab Phase 2 mit. Eine Phase ist erst fertig, wenn die Geräte-Matrix grün ist. Nach jeder Phase gibt es einen Commit und einen Push auf `claude/hopeful-feynman-5b3sv2`; einen Pull Request nur auf Wunsch.
 
