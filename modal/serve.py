@@ -1,7 +1,7 @@
-"""Unser Modell auf Modal – die Alternative zum eigenen Server.
+"""Unser Modell auf Modal – der Standardweg.
 
-Standard ist der eigene Rechner (siehe docs/EIGENER-SERVER.md). Diese Datei ist
-nur für den Fall, dass kein eigener Rechner mit passender Grafikkarte da ist.
+Ist das Gratis-Guthaben des Monats aufgebraucht, springt die RunPod-Reserve ein
+(docs/RESERVE-RUNPOD.md). Optional geht statt Modal ein eigener Rechner (docs/EIGENER-SERVER.md).
 
 Kostenschutz (Modal Starter, ohne Karte):
 - höchstens 1 Container, schläft nach 5 Minuten ohne Anfragen ein
@@ -15,9 +15,8 @@ Einrichten:
     modal run modal/serve.py          # lädt die Gewichte einmal ins Volume
     modal deploy modal/serve.py
 
-Danach im Worker:
+Danach im Worker (STUDENT_HOSTING steht in wrangler.jsonc schon auf "modal"):
     wrangler secret put STUDENT_URL   # die von Modal angezeigte https-Adresse
-    STUDENT_HOSTING = "modal"         # in wrangler.jsonc unter vars
 """
 
 from __future__ import annotations

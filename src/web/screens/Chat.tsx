@@ -216,7 +216,8 @@ export function Chat({ chatId, status, onChanged }: Props) {
         ? `Auto · ${status.student.label}`
         : 'Auto · Lehrer';
 
-  const wakingText = status?.student.hosting === 'modal' ? 'Unser Modell wacht auf …' : 'Verbinde mit unserem Modell …';
+  // Auf eigenem Server gibt es kein Aufwachen; ein „waking“ kommt dort nur von der Cloud-Reserve.
+  const wakingText = 'Unser Modell wacht auf …';
 
   return (
     <div class="chat">

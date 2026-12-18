@@ -29,10 +29,10 @@
   "ai": { "binding": "AI" },
   "vars": {
     "APP_NAME": "Personal AI",
-    // Wo der Schüler läuft: "self" = eigener Rechner/Server mit llama.cpp, Ollama oder vLLM,
-    // angebunden über die Brücke (server/connector.mjs) oder eine feste STUDENT_URL;
-    // "modal" = Modal mit Gratis-Guthaben und Guthaben-Wächter.
-    "STUDENT_HOSTING": "self",
+    // Wo der Schüler läuft: "modal" = Modal mit monatlichem Gratis-Guthaben und Guthaben-Wächter
+    // (Standard, Adresse als Secret STUDENT_URL); "self" = eigener Rechner/Server mit llama.cpp,
+    // Ollama oder vLLM, angebunden über die Brücke (server/connector.mjs) oder eine feste STUDENT_URL.
+    "STUDENT_HOSTING": "modal",
     // Modellname, den der Schüler-Server anbietet (vLLM --served-model-name / Ollama-Name).
     "STUDENT_BASE_MODEL": "qwen3.6-27b",
     // Lehrer-Modell auf Workers AI. Wird in Phase 0 am Modellkatalog bestätigt.
@@ -48,7 +48,16 @@
     "BUDGET_STOP_RATIO": "0.9",
     "STUDENT_GPU_USD_PER_HOUR": "1.99",
     "STUDENT_IDLE_SECONDS": "300",
-    "STUDENT_BOOT_SECONDS": "60",
+    "STUDENT_BOOT_SECONDS": "120",
+    // Reserve auf RunPod Serverless, wenn das Modal-Guthaben des Monats aufgebraucht ist oder Modal
+    // ausfällt. Adresse und Schlüssel als Secrets RESERVE_URL und RESERVE_KEY. RESERVE_BUDGET_USD =
+    // wie viel des (einmaligen) RunPod-Guthabens insgesamt verbraucht werden darf; "0" = Reserve aus.
+    "RESERVE_BUDGET_USD": "0",
+    "RESERVE_GPU_USD_PER_HOUR": "2.99",
+    "RESERVE_IDLE_SECONDS": "60",
+    "RESERVE_BOOT_SECONDS": "120",
+    "RESERVE_MODEL": "qwen3.6-27b",
+    "RESERVE_LABEL": "Unser Modell · Reserve",
     // Kontingent pro Person und Tag.
     "DAILY_MESSAGE_LIMIT": "200",
     "DAILY_TEACHER_LIMIT": "20"

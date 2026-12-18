@@ -10,6 +10,7 @@ export type RouteReason =
   | 'hard_task'
   | 'student_failed'
   | 'budget'
+  | 'reserve'
   | 'student_unconfigured'
   | 'student_error'
   | 'teacher_quota'
@@ -101,6 +102,16 @@ export interface StatusResponse {
     stopUsd: number;
     ratio: number;
   };
+  /** RunPod-Reserve: einmaliges Guthaben, null = nicht eingerichtet. */
+  reserve: {
+    label: string;
+    usedUsd: number;
+    limitUsd: number;
+    stopUsd: number;
+    ratio: number;
+    blocked: boolean;
+    state: 'awake' | 'asleep';
+  } | null;
   teacher: {
     label: string;
     neuronsToday: number;

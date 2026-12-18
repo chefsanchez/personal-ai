@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { StatusResponse } from '../../shared/api';
-import { bookStudentActivity, budgetState, studentAwakeUntil } from '../ai/budget';
+import { awakeUntil, bookStudentActivity, budgetState, reserveBudgetState, studentAwakeUntil } from '../ai/budget';
 import { messageLimit, teacherCallLimit, teacherNeuronLimit, teacherToday, usageToday } from '../ai/quota';
-import { activeStudent, bridgeStatus, bridgeStub, pingStudent, studentHosting } from '../ai/student';
+import { activeStudent, bridgeStatus, bridgeStub, pingStudent, reserveStudent, studentHosting } from '../ai/student';
 import { teacherLabel } from '../ai/teacher';
 import { BRIDGE_PROTOCOL } from '../bridge/student-bridge';
 import { safeEqual } from '../lib/crypto';
@@ -43,30 +43,45 @@ statusRoutes.get('/status', async (c) => {
   const env = c.env;
   const now = c.var.deps.now();
   const day = dayOf(now);
-  const [student, budget, awakeUntil, mine, teacher] = await Promise.all([
+  const reserveTarget = reserveStudent(env);
+  const [student, budget, primaryAwakeUntil, mine, teacher, reserveBudget, reserveAwakeUntil] = await Promise.all([
     activeStudent(db, env),
     budgetState(db, env, now),
     studentAwakeUntil(db),
     usageToday(db, c.var.user.id, day),
     teacherToday(db, day),
+    reserveBudgetState(db, env, now),
+    awakeUntil(db, 'reserve'),
   ]);
   const hosting = studentHosting(env);
-  const awake = student.transport === 'bridge' ? Boolean(student.base) : awakeUntil > now;
+  const awake = student.transport === 'bridge' ? Boolean(student.base) : primaryAwakeUntil > now;
+  const round = (usd: number) => Math.round(usd * 100) / 100;
   const body: StatusResponse = {
     student: {
       configured: Boolean(student.base),
       hosting,
       state: awake ? 'awake' : 'asleep',
       label: student.label,
-      blocked: budget.studentBlocked,
+      blocked: budget.blocked,
     },
     budget: {
       applies: budget.applies,
-      usedUsd: Math.round(budget.usedUsd * 100) / 100,
+      usedUsd: round(budget.usedUsd),
       limitUsd: budget.limitUsd,
       stopUsd: budget.stopUsd,
       ratio: budget.ratio,
     },
+    reserve: reserveTarget.base
+      ? {
+          label: reserveTarget.label,
+          usedUsd: round(reserveBudget.usedUsd),
+          limitUsd: reserveBudget.limitUsd,
+          stopUsd: reserveBudget.stopUsd,
+          ratio: reserveBudget.ratio,
+          blocked: reserveBudget.blocked,
+          state: reserveAwakeUntil > now ? 'awake' : 'asleep',
+        }
+      : null,
     teacher: {
       label: teacherLabel(env),
       neuronsToday: Math.round(teacher.neurons),
@@ -85,10 +100,11 @@ statusRoutes.post('/student/warm', async (c) => {
   const env = c.env;
   const deps = c.var.deps;
   const now = deps.now();
-  const [student, budget, awakeUntil] = await Promise.all([activeStudent(db, env), budgetState(db, env, now), studentAwakeUntil(db)]);
+  const [student, budget, primaryAwakeUntil] = await Promise.all([activeStudent(db, env), budgetState(db, env, now), studentAwakeUntil(db)]);
   if (!student.base) return c.json({ state: 'unavailable' as const });
-  if (budget.studentBlocked) return c.json({ state: 'budget' as const });
-  if (student.transport === 'bridge' || awakeUntil > now + 60_000) return c.json({ state: 'awake' as const });
+  // Die Reserve wird nie vorgewärmt: Ihr Guthaben füllt sich nicht nach.
+  if (budget.blocked) return c.json({ state: 'budget' as const });
+  if (student.transport === 'bridge' || primaryAwakeUntil > now + 60_000) return c.json({ state: 'awake' as const });
   // Höchstens ein Weckruf pro Minute für alle zusammen.
   try {
     await rateLimit(db, 'student:warm', 1, MINUTE, now);

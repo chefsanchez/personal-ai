@@ -12,14 +12,19 @@ const BRIDGE_BASE = 'https://bridge.internal';
 
 export type StudentHosting = 'self' | 'modal';
 
+/** Standard ist Modal; "self" schaltet auf den eigenen Rechner bzw. Server um. */
 export function studentHosting(env: Bindings): StudentHosting {
-  return env.STUDENT_HOSTING === 'modal' ? 'modal' : 'self';
+  return env.STUDENT_HOSTING === 'self' ? 'self' : 'modal';
 }
 
 export interface StudentTarget {
+  /** 'primary' = Hauptweg (Modal oder eigener Server), 'reserve' = RunPod Serverless. */
+  provider: 'primary' | 'reserve';
   /** Basis-URL des OpenAI-kompatiblen Dienstes, null = nicht eingerichtet oder nicht verbunden. */
   base: string | null;
-  /** 'http' = feste Adresse (Modal oder STUDENT_URL), 'bridge' = Verbindung vom eigenen Rechner. */
+  /** Schlüssel, der nur an genau diesen Dienst geht. */
+  key: string | null;
+  /** 'http' = feste Adresse (Modal, RunPod oder STUDENT_URL), 'bridge' = Verbindung vom eigenen Rechner. */
   transport: 'http' | 'bridge';
   /** LoRA-Adapter der aktiven Version oder das Basismodell. */
   model: string;
@@ -33,8 +38,9 @@ export function normalizeStudentUrl(value: string | null | undefined): string | 
     const url = new URL(value);
     const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) return null;
-    if (url.username || url.password) return null;
-    return url.origin + url.pathname.replace(/\/+$/, '');
+    if (url.username || url.password || url.search || url.hash) return null;
+    // Wer die Adresse mit „/v1“ am Ende einträgt (so zeigt sie z. B. RunPod an), meint dasselbe.
+    return url.origin + url.pathname.replace(/\/+$/, '').replace(/\/v1$/, '');
   } catch {
     return null;
   }
@@ -79,7 +85,31 @@ export async function activeStudent(db: D1Database, env: Bindings): Promise<Stud
       .first<{ label: string; adapter: string | null }>(),
   ]);
   const model = row?.adapter || env.STUDENT_BASE_MODEL || 'qwen3.6-27b';
-  return { base, transport, model, label: row ? `Unser Modell ${row.label}` : 'Unser Modell' };
+  return {
+    provider: 'primary',
+    base,
+    key: env.STUDENT_KEY ?? null,
+    transport,
+    model,
+    label: row ? `Unser Modell ${row.label}` : 'Unser Modell',
+  };
+}
+
+/**
+ * Reserve auf RunPod Serverless (vLLM-Worker, OpenAI-kompatibel). Läuft mit dem Basismodell,
+ * bis eigene Versionen auch dort liegen. Eingerichtet, sobald Adresse und Schlüssel gesetzt sind.
+ */
+export function reserveStudent(env: Bindings): StudentTarget {
+  const base = normalizeStudentUrl(env.RESERVE_URL);
+  const key = env.RESERVE_KEY && env.RESERVE_KEY.length >= 16 ? env.RESERVE_KEY : null;
+  return {
+    provider: 'reserve',
+    base: base && key ? base : null,
+    key,
+    transport: 'http',
+    model: env.RESERVE_MODEL || env.STUDENT_BASE_MODEL || 'qwen3.6-27b',
+    label: env.RESERVE_LABEL || 'Unser Modell · Reserve',
+  };
 }
 
 /** HTTP-Zugriff auf den Schüler: direkt oder über das Brücken-Objekt. */
@@ -103,7 +133,7 @@ export async function* streamStudent(
   signal: AbortSignal,
   maxTokens = 2048,
 ): AsyncGenerator<ModelEvent> {
-  if (!target.base || !env.STUDENT_KEY) throw new ModelError('Unser Modell ist noch nicht eingerichtet', 'UNCONFIGURED');
+  if (!target.base || !target.key) throw new ModelError('Unser Modell ist noch nicht eingerichtet', 'UNCONFIGURED');
 
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -118,7 +148,7 @@ export async function* streamStudent(
         // Nie Weiterleitungen folgen: der Schlüssel darf nur an den eigenen Dienst gehen.
         redirect: 'manual',
         signal: controller.signal,
-        headers: { Authorization: `Bearer ${env.STUDENT_KEY}`, 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${target.key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: target.model,
           messages,
@@ -156,16 +186,16 @@ export async function* streamStudent(
   }
 }
 
-/** Weckt den Schüler auf Modal (Container startet) bzw. prüft eine feste Adresse. */
+/** Weckt den Schüler auf Modal (Container startet) bzw. prüft eine feste Adresse. Nie für die Reserve. */
 export async function pingStudent(env: Bindings, deps: Deps, target: StudentTarget): Promise<boolean> {
-  if (!target.base || !env.STUDENT_KEY) return false;
+  if (!target.base || !target.key || target.provider !== 'primary') return false;
   if (target.transport === 'bridge') return true;
   try {
     const response = await deps.fetch(`${target.base}/v1/models`, {
       method: 'GET',
       redirect: 'manual',
       signal: AbortSignal.timeout(studentHosting(env) === 'modal' ? FIRST_BYTE_TIMEOUT_MS : 10_000),
-      headers: { Authorization: `Bearer ${env.STUDENT_KEY}` },
+      headers: { Authorization: `Bearer ${target.key}` },
     });
     await response.body?.cancel();
     return response.ok;

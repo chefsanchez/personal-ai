@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import type { ChatEvent, ChatMessage, ChatMode, ConversationDetail, ConversationSummary, ModelKind, RouteReason } from '../../shared/api';
-import { bookStudentActivity, budgetState, studentAwakeUntil } from '../ai/budget';
+import { awakeUntil, bookActivity, budgetState, reserveBudgetState } from '../ai/budget';
 import { fitHistory, MAX_MESSAGE_CHARS, systemPrompt, titleFrom } from '../ai/prompt';
 import { recordUsage, reserveMessage, teacherAvailable } from '../ai/quota';
 import { route } from '../ai/router';
 import { estimateTokens, type ChatTurn } from '../ai/stream';
-import { activeStudent, streamStudent, studentHosting } from '../ai/student';
+import { activeStudent, reserveStudent, streamStudent, studentHosting, type StudentTarget } from '../ai/student';
 import { streamTeacher, teacherLabel } from '../ai/teacher';
 import { HttpError, id, readJson, str } from '../lib/http';
 import { rateLimit } from '../lib/ratelimit';
@@ -108,23 +108,33 @@ chatRoutes.post('/chat', async (c) => {
     ...fitHistory([...history, { role: 'user', content: message }]),
   ];
 
-  const [student, budget, teacherOk, awakeUntil] = await Promise.all([
+  const [student, budget, reserveBudget, teacherOk, primaryAwakeUntil, reserveAwakeUntil] = await Promise.all([
     activeStudent(db, env),
     budgetState(db, env, now),
+    reserveBudgetState(db, env, now),
     teacherAvailable(db, env, user, day),
-    studentAwakeUntil(db),
+    awakeUntil(db, 'modal'),
+    awakeUntil(db, 'reserve'),
   ]);
+  const reserve = reserveStudent(env);
+  const primaryUsable = Boolean(student.base) && !budget.blocked;
+  const reserveUsable = Boolean(reserve.base) && !reserveBudget.blocked;
+  // Unser Modell hat bis zu zwei Wege: erst den Hauptweg, dann die RunPod-Reserve.
+  const studentChain: StudentTarget[] = [...(primaryUsable ? [student] : []), ...(reserveUsable ? [reserve] : [])];
   const decision = route({
     text: message,
     mode,
     wantsTeacher,
     studentFailures: 0,
     studentConfigured: Boolean(student.base),
-    studentBlocked: budget.studentBlocked,
+    studentBlocked: budget.blocked,
+    reserveUsable,
     teacherAvailable: teacherOk,
   });
   const assistantMessageId = crypto.randomUUID();
   const controller = new AbortController();
+  const needsWaking = (target: StudentTarget, at: number) =>
+    target.provider === 'reserve' ? at > reserveAwakeUntil : studentHosting(env) === 'modal' && at > primaryAwakeUntil;
 
   return streamSSE(c, async (stream) => {
     stream.onAbort(() => controller.abort());
@@ -154,18 +164,21 @@ chatRoutes.post('/chat', async (c) => {
       let label = '';
       const started = deps.now();
 
-      for (let attempt = 0; attempt < 2; attempt++) {
-        label = target === 'student' ? student.label : teacherLabel(env);
+      let studentIndex = 0;
+      // Höchstens: Hauptweg, Reserve, Lehrer.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const current = target === 'student' ? studentChain[studentIndex] : undefined;
+        label = current ? current.label : teacherLabel(env);
         await send({ type: 'route', target, label, reason });
         const attemptStart = deps.now();
-        // „Wacht auf …“ nur, wenn ein Kaltstart wirklich möglich ist (Modal schläft im Leerlauf).
-        if (target === 'student' && studentHosting(env) === 'modal' && attemptStart > awakeUntil) await send({ type: 'waking' });
+        // „Wacht auf …“ nur, wenn ein Kaltstart wirklich möglich ist (Cloud-GPU schläft im Leerlauf).
+        if (current && needsWaking(current, attemptStart)) await send({ type: 'waking' });
         if (target === 'teacher') teacherUsed = true;
         try {
-          const events =
-            target === 'student'
-              ? streamStudent(env, deps, student, turns, controller.signal)
-              : streamTeacher(env, deps, turns, controller.signal);
+          if (target === 'student' && !current) throw new Error('Unser Modell ist gerade nicht verfügbar');
+          const events = current
+            ? streamStudent(env, deps, current, turns, controller.signal)
+            : streamTeacher(env, deps, turns, controller.signal);
           for await (const event of events) {
             if (event.type === 'delta') {
               text += event.text;
@@ -187,18 +200,25 @@ chatRoutes.post('/chat', async (c) => {
             break;
           }
           // Vor dem ersten Wort darf gewechselt werden, danach nicht mehr.
+          if (!text && target === 'student' && studentIndex + 1 < studentChain.length) {
+            studentIndex++;
+            reason = 'reserve';
+            continue;
+          }
           if (!text && fallback) {
             reason = target === 'student' ? 'student_error' : 'teacher_error';
             target = fallback;
             fallback = null;
+            studentIndex = 0;
             continue;
           }
           status = text ? 'partial' : 'error';
           failure = { code: target === 'student' ? 'STUDENT_ERROR' : 'TEACHER_ERROR', message: messageText };
           break;
         } finally {
-          if (target === 'student') {
-            await bookStudentActivity(db, env, attemptStart, deps.now(), { call: true }).catch(() => undefined);
+          if (current) {
+            const account = current.provider === 'reserve' ? 'reserve' : 'modal';
+            await bookActivity(db, env, account, attemptStart, deps.now(), { call: true }).catch(() => undefined);
           }
         }
       }

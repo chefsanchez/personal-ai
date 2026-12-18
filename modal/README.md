@@ -1,7 +1,8 @@
-# Modal (Alternative zum eigenen Server)
+# Modal (Standard für unser Modell)
 
-Standard ist der **eigene Rechner** über die Brücke – siehe [`docs/EIGENER-SERVER.md`](../docs/EIGENER-SERVER.md).
-Modal ist nur nötig, wenn kein Rechner mit passender Grafikkarte da ist.
+Unser Modell läuft auf Modal mit dem monatlichen Gratis-Guthaben. Ist es aufgebraucht, springt die
+**RunPod-Reserve** ein ([`docs/RESERVE-RUNPOD.md`](../docs/RESERVE-RUNPOD.md)), danach der Lehrer.
+Optional geht statt Modal auch ein eigener Rechner ([`docs/EIGENER-SERVER.md`](../docs/EIGENER-SERVER.md)).
 
 | Datei | Zweck | Stand |
 |---|---|---|
@@ -16,6 +17,18 @@ Modal ist nur nötig, wenn kein Rechner mit passender Grafikkarte da ist.
 
 ## Einrichten
 
+### Am einfachsten: per GitHub-Action (nichts installieren)
+
+1. Bei Modal unter „Settings → API Tokens“ ein Token erzeugen.
+2. Im GitHub-Repo unter „Settings → Secrets and variables → Actions“ drei Secrets anlegen:
+   - `MODAL_TOKEN_ID`
+   - `MODAL_TOKEN_SECRET`
+   - `STUDENT_KEY` (derselbe Wert wie das Cloudflare-Secret)
+3. Unter „Actions → Modal ausrollen → Run workflow“ starten. Beim ersten Mal den Haken bei „Modellgewichte … laden“ setzen.
+4. Die angezeigte Adresse (endet auf `.modal.run`) als Cloudflare-Secret `STUDENT_URL` eintragen.
+
+### Oder von Hand
+
 ```bash
 pip install modal
 modal setup
@@ -24,7 +37,7 @@ modal run modal/serve.py
 modal deploy modal/serve.py
 ```
 
-Danach im Worker `STUDENT_HOSTING` auf `"modal"` stellen (`wrangler.jsonc`) und die angezeigte Adresse als Secret hinterlegen:
+`STUDENT_HOSTING` steht in `wrangler.jsonc` bereits auf `"modal"`. Die von Modal angezeigte Adresse als Secret hinterlegen:
 
 ```bash
 npx wrangler secret put STUDENT_URL

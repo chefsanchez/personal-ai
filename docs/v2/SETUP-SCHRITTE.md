@@ -16,21 +16,23 @@ Die Datei bleibt lokal; `backups/` steht in `.gitignore`.
 - **OpenRouter** (falls ein Konto besteht): Unter „Credits“ prüfen, dass **keine automatische Aufladung** aktiv ist.
 - **Cloudflare:** Unter „Workers & Pages → Plans“ muss **Free** stehen. Unter „Billing“ sollte keine Zahlungsmethode hinterlegt sein. Dann kann nie etwas berechnet werden.
 
-## 3. Unser Modell: eigener Rechner (Standard)
+## 3. Modal-Konto anlegen (Standard für unser Modell)
 
-Kein neues Konto nötig. Du brauchst einen Rechner mit Grafikkarte, der läuft, wenn das Modell antworten soll. Ist er aus, antwortet der Lehrer.
-
-1. Sag Claude, **welche Grafikkarte** du hast und **wie viel Grafikspeicher (VRAM)**. Davon hängen Modellgröße und Programm ab (Tabelle in `docs/EIGENER-SERVER.md`).
-2. Die Einrichtung selbst steht in `docs/EIGENER-SERVER.md` (4 Schritte, etwa 20 Minuten plus Modell-Download).
-
-### Nur falls kein passender Rechner da ist: Modal
-
-1. Auf modal.com registrieren, am einfachsten mit „Sign up with GitHub“ oder Google.
-2. **Keine Kreditkarte hinterlegen.** Der Starter-Plan enthält ein monatliches Gratis-Guthaben; ist es aufgebraucht, stoppt Modal einfach.
+1. Auf modal.com registrieren, am einfachsten mit „Sign up with GitHub“.
+2. **Keine Kreditkarte hinterlegen.** Der Starter-Plan enthält jeden Monat 30 $ Gratis-Guthaben; ist es aufgebraucht, stoppt Modal einfach. **Verlangt Modal für Grafikkarten eine Karte, hier abbrechen und Claude Bescheid sagen.**
 3. Unter „Settings → API Tokens“ ein Token erzeugen. Es besteht aus einer **Token-ID** und einem **Secret**.
-4. Das Token **nicht in den Chat kopieren.** Claude fragt über ein sicheres Formular danach, oder du hinterlegst es selbst als GitHub-Secret `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`.
+4. Das Token **nicht in den Chat kopieren.** Im GitHub-Repo unter „Settings → Secrets and variables → Actions“ als `MODAL_TOKEN_ID` und `MODAL_TOKEN_SECRET` hinterlegen, dazu `STUDENT_KEY` (derselbe Wert wie das Cloudflare-Secret).
+5. Unter „Actions → Modal ausrollen“ den Workflow starten. Beim ersten Mal den Haken für die Modellgewichte setzen. Die Schritte stehen in `modal/README.md`.
 
-## 4. Optional: Cloudflare-Token für automatische Deploys
+## 4. RunPod als Reserve
+
+1. Unter „Billing“ die **automatische Aufladung ausschalten** und den Kontostand notieren.
+2. Den alten Pod beenden (siehe Schritt 2) und prüfen, dass kein Network Volume übrig ist.
+3. Den Serverless-Endpoint nach `docs/RESERVE-RUNPOD.md` anlegen und die beiden Secrets setzen. Claude trägt danach das Budget ein, wenn du den Kontostand nennst.
+
+Optional, nur falls später doch ein Rechner mit Grafikkarte dauerhaft läuft: `docs/EIGENER-SERVER.md`.
+
+## 5. Optional: Cloudflare-Token für automatische Deploys
 
 Für `wrangler deploy` aus der Cloud-Sitzung oder aus GitHub Actions: unter „My Profile → API Tokens“ ein Token mit der Vorlage **„Edit Cloudflare Workers“** und zusätzlich **D1: Edit** und **Workers AI: Read** erstellen. Auch das Token nur über das sichere Formular oder als GitHub-Secret `CLOUDFLARE_API_TOKEN` hinterlegen.
 

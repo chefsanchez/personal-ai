@@ -2,8 +2,8 @@
 
 - Antworte dem Nutzer auf **Deutsch**.
 - Der freigegebene Plan steht in `docs/v2/PLAN.md`, die Schritte für den Nutzer in `docs/v2/SETUP-SCHRITTE.md`, der Klick-Prototyp in `docs/v2/prototyp/`.
-- **Alles muss kostenlos bleiben:** Cloudflare Free Plan ohne Zahlungsmethode, Modal Starter ohne Karte. Keine Dienste, Bibliotheken oder Einstellungen einführen, die laufende Kosten verursachen können.
-- „Unser Modell“ läuft **standardmäßig auf dem eigenen Rechner** über die Brücke (`src/worker/bridge/`, `server/connector.mjs`, `docs/EIGENER-SERVER.md`); Modal (`modal/`) ist nur die Alternative. Training (Phase 4) so bauen, dass es auf beiden läuft (Aufträge abholen statt annehmen).
+- **Alles muss kostenlos bleiben:** Cloudflare Free Plan ohne Zahlungsmethode, Modal Starter ohne Karte, RunPod nur mit dem vorhandenen Guthaben (automatische Aufladung aus). Keine Dienste, Bibliotheken oder Einstellungen einführen, die laufende Kosten verursachen können.
+- „Unser Modell“ läuft **auf Modal** (`modal/`, monatliches Gratis-Guthaben), mit **RunPod Serverless als Reserve** (vorhandenes Guthaben, `docs/RESERVE-RUNPOD.md`), danach der Lehrer. Der Nutzer will **nichts lokal hosten**; die Brücke zum eigenen Rechner (`src/worker/bridge/`, `server/connector.mjs`) bleibt nur als Option. Training (Phase 4) so bauen, dass es überall läuft (Aufträge abholen statt annehmen).
 - Der alte Stand (v0.4) ist über den Git-Tag `v0.4-legacy` bzw. Commit `54dbd23` erreichbar.
 
 ## graphify (dauerhaft nutzen)

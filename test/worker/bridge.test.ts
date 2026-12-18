@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { harness, parseEvents, resetDb, seedUser, testEnv } from './helpers';
 
 const KEY = 'test-student-key-0123456789abcdef';
+const selfHosted = () => testEnv({ STUDENT_HOSTING: 'self' });
 
 /** Spielt den eigenen Rechner: verbindet sich per WebSocket und beantwortet Anfragen. */
 async function connectServer(h: ReturnType<typeof harness>, key = KEY, reply = ['Antwort ', 'vom ', 'eigenen Server.']) {
@@ -34,14 +35,14 @@ describe('Brücke zum eigenen Server', () => {
   beforeEach(resetDb);
 
   it('nimmt Verbindungen nur mit dem richtigen Schlüssel an', async () => {
-    const h = harness({ env: testEnv() });
+    const h = harness({ env: selfHosted() });
     expect((await connectServer(h, 'falscher-schluessel-0123456789')).status).toBe(401);
     const noProtocol = await h.request('/api/student/connect', { headers: { Upgrade: 'websocket' } });
     expect(noProtocol.status).toBe(401);
   });
 
   it('leitet Chats an den verbundenen Rechner weiter und streamt die Antwort', async () => {
-    const h = harness({ env: testEnv() });
+    const h = harness({ env: selfHosted() });
     const user = await seedUser('Anna', 'owner');
     const server = await connectServer(h);
     expect(server.status).toBe(101);
@@ -62,7 +63,7 @@ describe('Brücke zum eigenen Server', () => {
   });
 
   it('übergibt an den Lehrer, wenn kein Rechner verbunden ist', async () => {
-    const h = harness({ env: testEnv() });
+    const h = harness({ env: selfHosted() });
     const user = await seedUser('Anna');
     const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hallo' }, cookie: user.cookie })).text());
     expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'teacher', reason: 'student_unconfigured' });

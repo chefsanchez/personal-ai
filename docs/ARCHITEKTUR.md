@@ -7,13 +7,13 @@ Browser / installierte App (Preact-PWA)
    │  HTTPS, Session-Cookie, SSE für Live-Antworten
    ▼
 Cloudflare Worker (Hono, TypeScript) ── D1 (SQLite)
-   │                         │
-   │                         └─ Durable Object „StudentBridge“ ◄══ WebSocket ══ dein Rechner (server/connector.mjs → llama.cpp / Ollama / vLLM)
-   ├─ Workers AI: Lehrer
-   └─ optional: Modal (modal/serve.py) statt eigenem Rechner
+   ├─ 1. Modal (modal/serve.py): unser Modell, monatliches Gratis-Guthaben
+   ├─ 2. RunPod Serverless: Reserve mit dem vorhandenen RunPod-Guthaben
+   ├─ 3. Workers AI: Lehrer
+   └─ optional statt Modal: Durable Object „StudentBridge“ ◄══ WebSocket ══ eigener Rechner (server/connector.mjs)
 ```
 
-Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets, SPA-Fallback), beantwortet `/api/*` und nimmt die Brücke vom eigenen Rechner an.
+Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets, SPA-Fallback), beantwortet `/api/*` und nimmt, falls genutzt, die Brücke vom eigenen Rechner an.
 
 ## Ordner
 
@@ -21,13 +21,13 @@ Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets,
 |---|---|
 | `src/worker/` | Einstieg `index.ts` (fetch + nächtlicher Cron), `app.ts` (Hono-Routen, Fehlerprotokoll) |
 | `src/worker/routes/` | `auth` (Passkeys, Sessions), `me` (Profil, Geräte, Betreiberbereich), `chat` (SSE-Chat, Gespräche), `status` (Modellstatus, Vorwärmen, Brücke) |
-| `src/worker/ai/` | `router` (Schüler oder Lehrer), `student`, `teacher`, `budget` (Modal-Guthaben), `quota` (Tageskontingente), `prompt`, `stream` (SSE-Parser) |
+| `src/worker/ai/` | `router` (Schüler oder Lehrer), `student` (Hauptweg und Reserve), `teacher`, `budget` (Guthaben für Modal und RunPod), `quota` (Tageskontingente), `prompt`, `stream` (SSE-Parser) |
 | `src/worker/bridge/` | `StudentBridge`, das Durable Object für den eigenen Rechner |
 | `src/worker/lib/` | HTTP-Helfer, Krypto, Sessions, Rate-Limits |
 | `src/shared/api.ts` | Typen, die Worker und App gemeinsam nutzen |
 | `src/web/` | App: `screens/`, `components/`, `lib/` (API, Router, Passkey, Markdown, Stream-Puffer) |
 | `server/` | `connector.mjs` für den eigenen Rechner (Node ≥ 22, ohne Abhängigkeiten) |
-| `modal/` | `serve.py`: Alternative auf Modal |
+| `modal/` | `serve.py`: unser Modell auf Modal |
 | `migrations/` | D1-Schema |
 | `test/worker/` | Tests in der echten Worker-Laufzeit |
 
@@ -37,22 +37,25 @@ Alles läuft in **einem** Worker: Er liefert die App-Dateien aus (Static Assets,
 2. Die Nutzernachricht wird gespeichert. Im privaten Modus wird nichts gespeichert; der Verlauf kommt dann vom Gerät.
 3. `route()` entscheidet:
    - **Standard:** der Schüler.
+   - Der Schüler hat zwei Wege: zuerst **Modal**; ist das Monatsguthaben fast aufgebraucht oder Modal nicht eingerichtet, die **RunPod-Reserve** (Grund `reserve`).
    - **Lehrer**, wenn eine der folgenden Bedingungen zutrifft:
      - die Person wählt ihn
-     - der Schüler ist nicht eingerichtet
-     - das Modal-Guthaben ist fast aufgebraucht
+     - kein Weg zum Schüler ist frei (nicht eingerichtet oder beide Guthaben aufgebraucht)
      - die Aufgabe ist schwer (Schwierigkeit ≥ 4)
-4. Die Antwort wird als SSE gestreamt: `meta` → `route` → (`waking`, nur bei Modal) → `delta`… → `done`/`error`.
-   - Fällt das Modell **vor dem ersten Wort** aus, wechselt der Worker ohne Abbruch zum anderen Modell.
+4. Die Antwort wird als SSE gestreamt: `meta` → `route` → (`waking`, nur bei schlafender Cloud-GPU) → `delta`… → `done`/`error`.
+   - Fällt ein Weg **vor dem ersten Wort** aus, wechselt der Worker ohne Abbruch: Modal → Reserve → Lehrer.
    - Die Arbeit läuft in `waitUntil`, damit ein Verbindungsabbruch nichts halb speichert.
 5. Danach wird die Antwort gespeichert (Status `done`, `partial` oder `error`) und das Kontingent gebucht.
 
-## Unser Modell: zwei Wege
+## Unser Modell: Hauptweg und Reserve
 
-| `STUDENT_HOSTING` | Weg | Wann |
+| Weg | Einstellung | Abrechnung |
 |---|---|---|
-| `self` (Standard) | Ohne `STUDENT_URL`: über die **Brücke** (WebSocket, ausgehend vom eigenen Rechner). Mit `STUDENT_URL`: direkt per HTTPS. | eigener Rechner mit GPU |
-| `modal` | HTTPS zu `modal/serve.py`, mit Guthaben-Wächter und Vorwärmen | kein eigener Rechner |
+| **Modal** (Standard) | `STUDENT_HOSTING = "modal"`, Secret `STUDENT_URL`, Schlüssel `STUDENT_KEY` | monatlich, Gratis-Guthaben; Vorwärmen beim Öffnen der App |
+| **RunPod-Reserve** | Secrets `RESERVE_URL` + `RESERVE_KEY`, `RESERVE_BUDGET_USD` > 0 | einmaliges Guthaben, gezählt über alle Tage; wird nie vorgewärmt |
+| Eigener Rechner (optional, statt Modal) | `STUDENT_HOSTING = "self"`; ohne `STUDENT_URL` über die **Brücke** | keine |
+
+Jeder Weg hat seinen eigenen Schlüssel, der nur an genau diesen Dienst geht. Die Guthaben werden getrennt gebucht (`budget_daily.gpu_seconds` bzw. `reserve_seconds`), jeweils vorsichtig mit Kaltstart und Leerlauf geschätzt.
 
 ### Brückenprotokoll (JSON-Textnachrichten)
 

@@ -88,7 +88,7 @@ export function App() {
   else if (path.startsWith('/chats')) screen = <Chats chats={chats} loading={chatsLoading} error={chatsError} onChanged={() => void refresh()} />;
   else if (path.startsWith('/code')) screen = <Code />;
   else if (path.startsWith('/modell')) screen = <Model status={status} />;
-  else if (path.startsWith('/ich')) screen = <MeScreen onLogout={() => setAuth({ state: 'out' })} />;
+  else if (path.startsWith('/ich')) screen = <MeScreen status={status} onLogout={() => setAuth({ state: 'out' })} />;
   else screen = <Today me={me} status={status} chats={chats} />;
 
   return (

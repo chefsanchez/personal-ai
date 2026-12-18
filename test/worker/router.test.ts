@@ -33,6 +33,15 @@ describe('Router', () => {
     expect(route({ ...base, studentFailures: 2 })).toMatchObject({ target: 'teacher', reason: 'student_failed' });
   });
 
+  it('nimmt die Reserve, wenn der Hauptweg gesperrt oder nicht eingerichtet ist', () => {
+    expect(route({ ...base, studentBlocked: true, reserveUsable: true })).toEqual({ target: 'student', reason: 'reserve', fallback: 'teacher' });
+    expect(route({ ...base, studentConfigured: false, reserveUsable: true })).toMatchObject({ target: 'student', reason: 'reserve' });
+    // Ist auch die Reserve leer, bleibt der Lehrer.
+    expect(route({ ...base, studentBlocked: true, reserveUsable: false })).toMatchObject({ target: 'teacher', reason: 'budget' });
+    // Wunsch nach dem Lehrer: Reserve als Rückfall.
+    expect(route({ ...base, studentBlocked: true, reserveUsable: true, wantsTeacher: true })).toMatchObject({ target: 'teacher', fallback: 'student' });
+  });
+
   it('weicht bei Guthaben-Grenze oder fehlender Einrichtung auf den Lehrer aus', () => {
     expect(route({ ...base, studentBlocked: true })).toMatchObject({ target: 'teacher', reason: 'budget', fallback: null });
     expect(route({ ...base, studentConfigured: false })).toMatchObject({ target: 'teacher', reason: 'student_unconfigured' });

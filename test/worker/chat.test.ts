@@ -1,8 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { harness, parseEvents, resetDb, seedUser, testEnv } from './helpers';
+import { harness, openAiStream, parseEvents, resetDb, seedUser, testEnv } from './helpers';
 
-const withStudent = () => testEnv({ STUDENT_URL: 'https://student.test' });
+// Eigener Server mit fester Adresse (ohne Guthaben, ohne Aufwachen).
+const withStudent = () => testEnv({ STUDENT_URL: 'https://student.test', STUDENT_HOSTING: 'self' });
 
 function textOf(events: ReturnType<typeof parseEvents>): string {
   return events.flatMap((e) => (e.type === 'delta' ? [e.text] : [])).join('');
@@ -178,5 +179,102 @@ describe('Datentrennung', () => {
     expect(huge.status).toBe(400);
     const wrongType = await h.request('/api/chat', { method: 'POST', body: 'message=hi', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, cookie: anna.cookie });
     expect(wrongType.status).toBe(415);
+  });
+});
+
+describe('Reserve auf RunPod', () => {
+  beforeEach(resetDb);
+
+  const RESERVE_KEY = 'rp_test-reserve-key-0123456789';
+  const withReserve = (extra: Record<string, unknown> = {}) =>
+    testEnv({
+      STUDENT_HOSTING: 'modal',
+      STUDENT_URL: 'https://modal.test',
+      RESERVE_URL: 'https://api.runpod.ai/v2/abc123/openai/v1',
+      RESERVE_KEY,
+      RESERVE_BUDGET_USD: '20',
+      ...extra,
+    });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const reserveReply = () => new Response(openAiStream(['Hallo ', 'von der Reserve.']), { headers: { 'Content-Type': 'text/event-stream' } });
+
+  it('springt ein, wenn das Modal-Guthaben des Monats aufgebraucht ist', async () => {
+    const h = harness({ env: withReserve(), student: reserveReply });
+    const user = await seedUser('Anna');
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), 14 * 3600).run();
+
+    const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
+    expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'student', reason: 'reserve', label: 'Unser Modell · Reserve' });
+    expect(events.some((e) => e.type === 'waking')).toBe(true);
+    expect(textOf(events)).toBe('Hallo von der Reserve.');
+
+    // Nur RunPod wird gefragt, mit dem RunPod-Schlüssel, nie mit dem Modal-Schlüssel.
+    expect(h.studentCalls).toHaveLength(1);
+    const call = h.studentCalls[0]!;
+    expect(call.url).toBe('https://api.runpod.ai/v2/abc123/openai/v1/chat/completions');
+    expect(call.headers.get('Authorization')).toBe(`Bearer ${RESERVE_KEY}`);
+    expect(call.redirect).toBe('manual');
+    expect(h.teacherCalls).toHaveLength(0);
+
+    // Gebucht wird auf das Reserve-Konto, nicht auf Modal.
+    const row = await env.DB.prepare('SELECT gpu_seconds, reserve_seconds, reserve_calls FROM budget_daily').first<{ gpu_seconds: number; reserve_seconds: number; reserve_calls: number }>();
+    expect(row?.gpu_seconds).toBe(14 * 3600);
+    expect(row?.reserve_seconds).toBeGreaterThan(0);
+    expect(row?.reserve_calls).toBe(1);
+
+    const status = (await (await h.request('/api/status', { cookie: user.cookie })).json()) as { reserve: { blocked: boolean; limitUsd: number; state: string } | null };
+    expect(status.reserve).toMatchObject({ blocked: false, limitUsd: 20, state: 'awake' });
+  });
+
+  it('übernimmt ohne Abbruch, wenn Modal vor dem ersten Wort ausfällt', async () => {
+    const h = harness({
+      env: withReserve(),
+      student: (req) => (req.url.startsWith('https://modal.test') ? new Response('kaputt', { status: 503 }) : reserveReply()),
+    });
+    const user = await seedUser('Anna');
+    const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
+    const routes = events.filter((e) => e.type === 'route');
+    expect(routes).toMatchObject([
+      { target: 'student', reason: 'default', label: 'Unser Modell' },
+      { target: 'student', reason: 'reserve', label: 'Unser Modell · Reserve' },
+    ]);
+    expect(textOf(events)).toBe('Hallo von der Reserve.');
+    expect(events.at(-1)?.type).toBe('done');
+    expect(h.teacherCalls).toHaveLength(0);
+  });
+
+  it('gibt an den Lehrer ab, wenn auch das Reserve-Guthaben aufgebraucht ist', async () => {
+    const h = harness({ env: withReserve() });
+    const user = await seedUser('Anna');
+    // 20 $ * 0,9 = 18 $ bei 2,99 $/h ≈ 6 h → 7 h gebucht; Modal ebenfalls voll.
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds, reserve_seconds) VALUES (?, ?, ?)').bind('2026-01-15', 0, 7 * 3600).run();
+    await env.DB.prepare('INSERT INTO budget_daily (day, gpu_seconds) VALUES (?, ?)').bind(today(), 14 * 3600).run();
+
+    const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
+    expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'teacher', reason: 'budget' });
+    expect(h.studentCalls).toHaveLength(0);
+    const status = (await (await h.request('/api/status', { cookie: user.cookie })).json()) as { reserve: { blocked: boolean } };
+    expect(status.reserve.blocked).toBe(true);
+  });
+
+  it('bleibt aus, solange kein Reserve-Budget freigegeben ist, und wird nie vorgewärmt', async () => {
+    const h = harness({ env: withReserve({ RESERVE_BUDGET_USD: '0', STUDENT_URL: undefined }) });
+    const user = await seedUser('Anna');
+    const events = parseEvents(await (await h.request('/api/chat', { json: { message: 'Hi' }, cookie: user.cookie })).text());
+    expect(events.find((e) => e.type === 'route')).toMatchObject({ target: 'teacher', reason: 'student_unconfigured' });
+    expect(h.studentCalls).toHaveLength(0);
+
+    // Mit Budget, aber ohne Modal: Vorwärmen weckt die Reserve trotzdem nicht.
+    const h2 = harness({ env: withReserve({ STUDENT_URL: undefined }) });
+    const warm = (await (await h2.request('/api/student/warm', { json: {}, cookie: user.cookie })).json()) as { state: string };
+    expect(warm.state).toBe('unavailable');
+    expect(h2.studentCalls).toHaveLength(0);
+  });
+
+  it('meldet keine Reserve, solange Adresse oder Schlüssel fehlen', async () => {
+    const h = harness({ env: withReserve({ RESERVE_KEY: undefined }) });
+    const user = await seedUser('Anna');
+    const status = (await (await h.request('/api/status', { cookie: user.cookie })).json()) as { reserve: unknown };
+    expect(status.reserve).toBeNull();
   });
 });

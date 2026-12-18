@@ -7,8 +7,12 @@ export interface RouteInput {
   wantsTeacher: boolean;
   /** Wie oft der Schüler bei dieser Aufgabe schon an Tests gescheitert ist (Coding-Agent). */
   studentFailures: number;
+  /** Hauptweg (Modal oder eigener Server) ist eingerichtet bzw. verbunden. */
   studentConfigured: boolean;
+  /** Monatsguthaben des Hauptwegs ist fast aufgebraucht. */
   studentBlocked: boolean;
+  /** RunPod-Reserve ist eingerichtet und hat noch Guthaben. */
+  reserveUsable?: boolean;
   teacherAvailable: boolean;
 }
 
@@ -43,9 +47,12 @@ export const HARD_THRESHOLD = 4;
 /**
  * Entscheidet zwischen Schüler (Standard) und Lehrer.
  * Reihenfolge: Wunsch der Person, Verfügbarkeit, Guthaben, gescheiterte Versuche, Schwierigkeit.
+ * Der Schüler hat zwei Wege: den Hauptweg und die Reserve. Welcher genutzt wird, entscheidet
+ * der Chat (erst Hauptweg, dann Reserve); hier zählt nur, ob überhaupt einer frei ist.
  */
 export function route(input: RouteInput): RouteDecision {
-  const studentUsable = input.studentConfigured && !input.studentBlocked;
+  const primaryUsable = input.studentConfigured && !input.studentBlocked;
+  const studentUsable = primaryUsable || Boolean(input.reserveUsable);
   const studentFallback = studentUsable ? 'student' : null;
   const teacherFallback = input.teacherAvailable ? 'teacher' : null;
 
@@ -53,13 +60,14 @@ export function route(input: RouteInput): RouteDecision {
     if (input.teacherAvailable) return { target: 'teacher', reason: 'user_choice', fallback: studentFallback };
     if (studentUsable) return { target: 'student', reason: 'teacher_quota', fallback: null };
   }
-  if (!input.studentConfigured) return { target: 'teacher', reason: 'student_unconfigured', fallback: null };
-  if (input.studentBlocked) return { target: 'teacher', reason: 'budget', fallback: null };
+  if (!studentUsable) {
+    return { target: 'teacher', reason: input.studentConfigured ? 'budget' : 'student_unconfigured', fallback: null };
+  }
   if (input.teacherAvailable && input.studentFailures >= 2) {
     return { target: 'teacher', reason: 'student_failed', fallback: 'student' };
   }
   if (input.teacherAvailable && difficulty(input.text, input.mode) >= HARD_THRESHOLD) {
     return { target: 'teacher', reason: 'hard_task', fallback: 'student' };
   }
-  return { target: 'student', reason: 'default', fallback: teacherFallback };
+  return { target: 'student', reason: primaryUsable ? 'default' : 'reserve', fallback: teacherFallback };
 }

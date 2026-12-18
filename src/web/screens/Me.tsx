@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { InviteInfo, MeResponse } from '../../shared/api';
+import type { InviteInfo, MeResponse, StatusResponse } from '../../shared/api';
 import { ErrorNotice, SkeletonLines, toast } from '../components/Feedback';
 import { Icon } from '../components/Icon';
 import { api } from '../lib/api';
@@ -16,7 +16,7 @@ function date(ms: number): string {
   return new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function MeScreen({ onLogout }: { onLogout: () => void }) {
+export function MeScreen({ status, onLogout }: { status: StatusResponse | null; onLogout: () => void }) {
   const [data, setData] = useState<MeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [theme, setThemeState] = useState<ThemeChoice>(themeChoice());
@@ -192,14 +192,39 @@ export function MeScreen({ onLogout }: { onLogout: () => void }) {
             {data.user.role === 'owner' && (
               <>
                 <section>
-                  <h2 class="section-title">Eigener Server</h2>
+                  <h2 class="section-title">Wege zu unserem Modell</h2>
                   <div class="list">
+                    {status?.student.hosting === 'self' ? (
+                      <div class="list-row">
+                        <span class={bridge?.connected ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
+                        <div class="grow">
+                          <div>{bridge?.connected ? `Eigener Server verbunden · ${bridge.backend ?? ''}` : 'Eigener Server nicht verbunden'}</div>
+                          <div class="muted ellipsis" style={{ fontSize: '13px' }}>
+                            {bridge?.connected ? bridge.models.join(', ') || 'keine Modelle gemeldet' : 'Anleitung: docs/EIGENER-SERVER.md'}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div class="list-row">
+                        <span class={status?.student.configured && !status.student.blocked ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
+                        <div class="grow">
+                          <div>Modal · Hauptweg</div>
+                          <div class="muted ellipsis" style={{ fontSize: '13px' }}>
+                            {!status?.student.configured
+                              ? 'Noch nicht eingerichtet – Anleitung: modal/README.md'
+                              : `${status.budget.usedUsd.toFixed(2)} $ von ${status.budget.limitUsd} $ diesen Monat`}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     <div class="list-row">
-                      <span class={bridge?.connected ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
+                      <span class={status?.reserve && !status.reserve.blocked ? 'dot dot-ok' : 'dot'} aria-hidden="true" />
                       <div class="grow">
-                        <div>{bridge?.connected ? `Verbunden · ${bridge.backend ?? ''}` : 'Nicht verbunden'}</div>
+                        <div>RunPod · Reserve</div>
                         <div class="muted ellipsis" style={{ fontSize: '13px' }}>
-                          {bridge?.connected ? bridge.models.join(', ') || 'keine Modelle gemeldet' : 'Anleitung: docs/EIGENER-SERVER.md'}
+                          {status?.reserve
+                            ? `${status.reserve.usedUsd.toFixed(2)} $ von ${status.reserve.limitUsd} $ insgesamt${status.reserve.blocked ? ' · aufgebraucht' : ''}`
+                            : 'Nicht eingerichtet – Anleitung: docs/RESERVE-RUNPOD.md'}
                         </div>
                       </div>
                     </div>

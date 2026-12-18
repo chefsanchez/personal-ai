@@ -26,6 +26,10 @@ export interface AppEnv {
     SETUP_TOKEN?: string;
     STUDENT_URL?: string;
     STUDENT_KEY?: string;
+    /** RunPod-Serverless-Adresse der Reserve, z. B. https://api.runpod.ai/v2/<id>/openai */
+    RESERVE_URL?: string;
+    /** RunPod-API-Schlüssel für die Reserve. */
+    RESERVE_KEY?: string;
   };
   Variables: {
     deps: Deps;

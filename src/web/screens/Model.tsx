@@ -3,14 +3,16 @@ import { Icon } from '../components/Icon';
 
 /** Kurzer Zustand des Schülers: verbunden, schläft, nicht eingerichtet, Guthaben erreicht. */
 export function StudentState({ status }: { status: StatusResponse }) {
-  const { student } = status;
+  const { student, reserve } = status;
+  const reserveReady = Boolean(reserve && !reserve.blocked);
+  const stillAnswers = reserveReady ? 'die Reserve antwortet' : 'der Lehrer antwortet';
   let dot = 'dot';
   let text: string;
   if (!student.configured) {
-    text = student.hosting === 'self' ? 'Eigener Server nicht verbunden – der Lehrer antwortet' : 'Noch nicht eingerichtet – der Lehrer antwortet';
+    text = student.hosting === 'self' ? `Eigener Server nicht verbunden – ${stillAnswers}` : `Noch nicht eingerichtet – ${stillAnswers}`;
   } else if (student.blocked) {
     dot = 'dot dot-warn';
-    text = 'Monatsguthaben fast erreicht – der Lehrer übernimmt';
+    text = reserveReady ? 'Monatsguthaben fast erreicht – die Reserve springt ein' : 'Monatsguthaben fast erreicht – der Lehrer übernimmt';
   } else if (student.state === 'awake') {
     dot = 'dot dot-ok';
     text = student.hosting === 'self' ? `${student.label} · eigener Server verbunden` : `${student.label} · wach`;
@@ -60,7 +62,21 @@ export function Model({ status }: { status: StatusResponse | null }) {
                 </h2>
                 <Meter value={status.budget.ratio} label="Verbrauchtes Guthaben" />
                 <span class="muted" style={{ fontSize: '14px' }}>
-                  {status.budget.usedUsd.toFixed(2)} $ von {status.budget.limitUsd} $ (geschenkt) · ab {status.budget.stopUsd.toFixed(0)} $ übernimmt der Lehrer
+                  {status.budget.usedUsd.toFixed(2)} $ von {status.budget.limitUsd} $ (geschenkt) · ab {status.budget.stopUsd.toFixed(0)} $ übernimmt{' '}
+                  {status.reserve && !status.reserve.blocked ? 'die Reserve' : 'der Lehrer'}
+                </span>
+              </section>
+            )}
+
+            {status.reserve && (
+              <section class="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <h2 class="section-title" style={{ margin: 0 }}>
+                  Reserve auf RunPod
+                </h2>
+                <Meter value={status.reserve.ratio} label="Verbrauchtes Reserve-Guthaben" />
+                <span class="muted" style={{ fontSize: '14px' }}>
+                  {status.reserve.usedUsd.toFixed(2)} $ von {status.reserve.limitUsd} $ (einmalig) ·{' '}
+                  {status.reserve.blocked ? 'aufgebraucht – der Lehrer übernimmt' : `springt ein, wenn das Monatsguthaben fehlt · ab ${status.reserve.stopUsd.toFixed(0)} $ Schluss`}
                 </span>
               </section>
             )}

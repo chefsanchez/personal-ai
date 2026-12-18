@@ -1,6 +1,8 @@
-# Unser Modell auf dem eigenen Server
+# Optional: Unser Modell auf dem eigenen Server
 
-Personal AI kann „Unser Modell“ (den Schüler) auf deinem eigenen Rechner mit Grafikkarte laufen lassen. Dann gibt es **kein Guthaben, kein Modal-Konto und keine laufenden Kosten außer Strom**.
+> Standard ist **Modal** mit RunPod als Reserve (siehe `modal/README.md` und `docs/RESERVE-RUNPOD.md`). Diese Anleitung ist nur für den Fall, dass doch einmal ein Rechner mit Grafikkarte dauerhaft bereitsteht. Umschalten mit `STUDENT_HOSTING = "self"` in `wrangler.jsonc`.
+
+Personal AI kann „Unser Modell“ (den Schüler) auf einem eigenen Rechner mit Grafikkarte laufen lassen. Dann gibt es **kein Guthaben, kein Modal-Konto und keine laufenden Kosten außer Strom**.
 
 ## So funktioniert es
 

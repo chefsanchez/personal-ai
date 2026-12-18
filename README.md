@@ -2,8 +2,10 @@
 
 Eine installierbare KI-App für Freunde, Familie und ausgewählte Personen (iPhone, Android, iPad, Desktop) mit einem **eigenen Modell, das von allen lernt**. Sie kostet dauerhaft **0 €**.
 
-- **Unser Modell (Schüler):** Qwen3.6-27B auf **deinem eigenen Rechner**. Der Rechner verbindet sich von selbst mit der App, ohne Domain, offenen Port oder Tunnel. Alternativ läuft das Modell auf Modal.
-- **Lehrer:** ein starkes Coding-Modell auf Cloudflare Workers AI, im Gratis-Kontingent. Er übernimmt schwere Aufgaben und springt ein, wenn der eigene Rechner aus ist.
+- **Unser Modell (Schüler):** Qwen3.6-27B in der Cloud auf **Modal**, mit dem monatlichen Gratis-Guthaben. Die Grafikkarte läuft nur, wenn jemand fragt.
+- **Reserve:** dein vorhandenes **RunPod**-Guthaben. Es springt ein, wenn das Modal-Guthaben eines Monats aufgebraucht ist oder Modal ausfällt.
+- **Lehrer:** ein starkes Coding-Modell auf Cloudflare Workers AI, im Gratis-Kontingent. Er übernimmt schwere Aufgaben und alles, wofür kein Guthaben mehr da ist.
+- **Optional:** ein eigener Rechner mit Grafikkarte über die Brücke, ohne Domain, offenen Port oder Tunnel.
 - **Anmeldung** per Passkey (Face ID, Fingerabdruck, Geräte-PIN). Neue Personen kommen nur über Einladungslinks dazu.
 - **Ruhiges, flüssiges Design:** Live-Antworten, hell und dunkel, offline-fähige Hülle.
 
@@ -14,7 +16,7 @@ Der Plan steht in [`docs/v2/PLAN.md`](docs/v2/PLAN.md), der Klick-Prototyp in [`
 | Phase | Inhalt | Status |
 |---|---|---|
 | 0–1 | Plan, Klick-Prototyp | ✅ |
-| 2 | Fundament: Passkeys, Einladungen, Chat mit Streaming, Schüler über eigenen Server (Brücke) oder Modal, Lehrer, Router, Kontingente, PWA, Tests, CI | ✅ |
+| 2 | Fundament: Passkeys, Einladungen, Chat mit Streaming, Schüler auf Modal mit RunPod-Reserve (optional eigener Server), Lehrer, Router, Kontingente, PWA, Tests, CI | ✅ |
 | 3–4 | Lernen: Feedback, „Besser so“, Few-Shot, Training mit Bewertungshürde | als Nächstes |
 | 5–10 | Coding-Agent, Bilder, Wissensbasis, Deep Research, Handy-Integration, Start | geplant |
 
@@ -40,7 +42,7 @@ PA_OFFLINE=1 npm run dev
 
 - `PA_OFFLINE=1` schaltet die Verbindung zu Workers AI aus. Der Lehrer antwortet dann nicht, alles andere läuft lokal. Ohne die Variable braucht der Start ein `wrangler login`.
 - Beim ersten Öffnen fragt die App nach dem **Einrichtungscode**: dem `SETUP_TOKEN` aus `.dev.vars`. Wer sich damit anmeldet, wird Betreiber und kann unter „Ich“ Einladungen erzeugen.
-- Unser Modell lokal anschließen: siehe [`docs/EIGENER-SERVER.md`](docs/EIGENER-SERVER.md).
+- Unser Modell anschließen: [`modal/README.md`](modal/README.md), Reserve: [`docs/RESERVE-RUNPOD.md`](docs/RESERVE-RUNPOD.md).
 - Die Komponenten-Galerie liegt unter `/dev/galerie`.
 
 ## Prüfen
@@ -57,6 +59,7 @@ Das führt Typprüfung, Worker-Tests (lokale D1, simulierter Schüler und Lehrer
 |---|---|
 | [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Aufbau, Datenfluss, Sicherheit |
 | [`docs/BETRIEB.md`](docs/BETRIEB.md) | Erstes Deployment, Secrets, Updates, Kostenschutz |
-| [`docs/EIGENER-SERVER.md`](docs/EIGENER-SERVER.md) | Unser Modell auf dem eigenen Rechner |
-| [`modal/README.md`](modal/README.md) | Alternative: Modal |
+| [`modal/README.md`](modal/README.md) | Unser Modell auf Modal (Standard) |
+| [`docs/RESERVE-RUNPOD.md`](docs/RESERVE-RUNPOD.md) | Reserve auf RunPod |
+| [`docs/EIGENER-SERVER.md`](docs/EIGENER-SERVER.md) | Optional: eigener Rechner über die Brücke |
 | [`docs/v2/SETUP-SCHRITTE.md`](docs/v2/SETUP-SCHRITTE.md) | Deine einmaligen Schritte (Konten, Kosten stoppen) |
