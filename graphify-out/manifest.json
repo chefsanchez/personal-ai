@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "test/browser.test.js": {
-    "mtime": 1797620105.646981,
-    "seen": 1797620158.507839,
+    "mtime": 1797620214.0095346,
+    "seen": 1797626498.4773436,
     "ast_hash": "4db1e29541cdfa5292b17631e1bfa9f1",
     "semantic_hash": ""
   },
@@ -219,6 +219,114 @@
     "mtime": 1797620105.6454957,
     "seen": 1797620158.5078523,
     "ast_hash": "06318023e7881ff04a6e5d37cb88abd0",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1797626477.9012518,
+    "seen": 1797626498.4769735,
+    "ast_hash": "fbf47d223f03a07a7741f098e95a1939",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/canvas.json": {
+    "mtime": 1797624651.9562614,
+    "seen": 1797626498.4770277,
+    "ast_hash": "15463b54f3f0598c9b25811836a23c78",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797626488.2956088,
+    "seen": 1797626498.4773734,
+    "ast_hash": "ac2e1db06b5682545331f9381fdbd2ca",
+    "semantic_hash": ""
+  },
+  "docs/v2/PLAN.md": {
+    "mtime": 1797624177.4023411,
+    "seen": 1797626498.4774911,
+    "ast_hash": "6c1417b12bb1344bd318a057be778440",
+    "semantic_hash": ""
+  },
+  "docs/v2/SETUP-SCHRITTE.md": {
+    "mtime": 1797624651.9782107,
+    "seen": 1797626498.4774923,
+    "ast_hash": "ca188f5b9d2ace1b15fe6f0edca40a15",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Chat.dc.html": {
+    "mtime": 1797624651.9556873,
+    "seen": 1797626498.4774935,
+    "ast_hash": "e805b38db025aadd1fec4897234209bf",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Code.dc.html": {
+    "mtime": 1797624651.955767,
+    "seen": 1797626498.4774969,
+    "ast_hash": "eb2decd31690e3dfef3f0013c1684e6b",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/DarkChat.dc.html": {
+    "mtime": 1797624651.95583,
+    "seen": 1797626498.4774978,
+    "ast_hash": "b04af91ad7337257849c249eb995df02",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/DarkCode.dc.html": {
+    "mtime": 1797624651.9558678,
+    "seen": 1797626498.4774988,
+    "ast_hash": "d3adeca4e3889ef54e198c77af67c468",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/DarkMain.dc.html": {
+    "mtime": 1797624651.955905,
+    "seen": 1797626498.4775,
+    "ast_hash": "5ff64b31373d477fdb227938708be43b",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/DarkModel.dc.html": {
+    "mtime": 1797624651.9559286,
+    "seen": 1797626498.4775004,
+    "ast_hash": "46ceb88925f2a03657377e15fc7408ed",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Desktop.dc.html": {
+    "mtime": 1797624651.9559865,
+    "seen": 1797626498.4775014,
+    "ast_hash": "927d789b372ab569bc8d25dff736d5fb",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Login.dc.html": {
+    "mtime": 1797624651.9560177,
+    "seen": 1797626498.4775023,
+    "ast_hash": "709494af4a44ba5fc75ec7c344d42777",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Main.dc.html": {
+    "mtime": 1797624651.956055,
+    "seen": 1797626498.4775038,
+    "ast_hash": "6dd209180252a08a7d70986f5d00b55f",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Me.dc.html": {
+    "mtime": 1797624651.9560864,
+    "seen": 1797626498.4775045,
+    "ast_hash": "a0ae06e4611b2294446875cfbd415aef",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Model.dc.html": {
+    "mtime": 1797624651.9561198,
+    "seen": 1797626498.4775052,
+    "ast_hash": "3d60ce879d13fd7995cf0df857ee07d0",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Studio.dc.html": {
+    "mtime": 1797624651.9561515,
+    "seen": 1797626498.4775062,
+    "ast_hash": "cbf22bd3a70592e4f549b4b37b4a6a54",
+    "semantic_hash": ""
+  },
+  "docs/v2/prototyp/Wissen.dc.html": {
+    "mtime": 1797624651.9561834,
+    "seen": 1797626498.4775069,
+    "ast_hash": "491e02c87fc0cd55e521d3ed884d05c1",
     "semantic_hash": ""
   },
   "package-lock.json": {
