@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ich</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF;--bad:#B42318;--glass:rgba(250,250,248,.86)}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10;--bad:#FF8A80;--glass:rgba(14,14,16,.86)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.app *{box-sizing:border-box}
+</style>
+</helmet>
+<div class="app {{theme}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif; overflow: hidden">
+  <main style="flex: 1; overflow-y: auto; padding: 48px 20px 24px; display: flex; flex-direction: column; gap: 22px">
+    <header style="display: flex; align-items: center; gap: 14px">
+      <span style="width: 56px; height: 56px; border-radius: 28px; background: var(--soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700" aria-hidden="true">P</span>
+      <div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 28px; font-weight: 700">Philipp</h1><span style="font-size: 13px; color: var(--muted)">Betreiber · 2 Passkeys</span></div>
+    </header>
+
+    <section style="display: flex; flex-direction: column; gap: 8px" aria-label="Darstellung">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px">Darstellung</h2>
+      <div style="display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--line)" role="radiogroup" aria-label="Farbschema">
+        <sc-for list="{{looks}}" as="l" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{l.sel}}" onClick="{{l.pick}}" style="flex: 1; min-height: 36px; border-radius: 9px; font-size: 14px; font-weight: 600; background: {{l.bg}}; color: {{l.fg}}">{{l.label}}</button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px">KI</h2>
+      <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column">
+        <a href="Wissen.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px"><span>Gedächtnis</span><span style="color: var(--muted); font-size: 15px">48 Einträge</span></a>
+        <a href="Chat.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px"><span>Eigene Anweisungen</span><span style="color: var(--muted); font-size: 15px">Duzen, kurz</span></a>
+        <sc-for list="{{switches}}" as="sw" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 16px; border-bottom: 1px solid var(--line)">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px">{{sw.label}}</span><span style="font-size: 12px; line-height: 16px; color: var(--muted)">{{sw.hint}}</span></span>
+            <button role="switch" aria-checked="{{sw.sel}}" aria-label="{{sw.label}}" onClick="{{sw.toggle}}" style="flex: none; width: 52px; height: 32px; border-radius: 16px; padding: 3px; display: flex; justify-content: {{sw.justify}}; background: {{sw.track}}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)"></span></button>
+          </div>
+        </sc-for>
+        <a href="Model.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; font-size: 16px"><span>Meine Lehrbeispiele</span><span style="color: var(--muted); font-size: 15px">37</span></a>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px">Verbindungen</h2>
+      <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column">
+        <span style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px"><span>Siri und Teilen-Menü</span><span style="color: var(--accent); font-size: 15px">Einrichten</span></span>
+        <span style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px"><span>GitHub</span><span style="color: var(--muted); font-size: 15px">3 Repos freigegeben</span></span>
+        <span style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; font-size: 16px"><span>Schlüssel für VS Code</span><span style="color: var(--accent); font-size: 15px">Erstellen</span></span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px">Betreiber</h2>
+      <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column">
+        <span style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px"><span>Mitglieder</span><span style="color: var(--muted); font-size: 15px">4 aktiv</span></span>
+        <span style="display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; font-size: 16px"><span>Einladungslink</span><span style="color: var(--accent); font-size: 15px">Erstellen</span></span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--line)">
+      <button style="min-height: 52px; padding: 0 16px; text-align: left; font-size: 16px; border-bottom: 1px solid var(--line)">Alle meine Daten exportieren</button>
+      <button style="min-height: 52px; padding: 0 16px; text-align: left; font-size: 16px; color: var(--bad)">Konto löschen</button>
+    </section>
+  </main>
+  <nav style="display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--glass); border-top: 1px solid var(--line)" aria-label="Hauptnavigation">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Heute</a>
+    <a href="Chat.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Chats</a>
+    <a href="Code.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</a>
+    <a href="Model.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg>Modell</a>
+    <a href="Me.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--accent); font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ich</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { look: 'System', learn: true, local: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const dark = s.look === 'Dunkel' || (s.look === 'System' && this.props.dark);
+    const sw = (key, label, hint) => ({
+      label, hint,
+      sel: s[key] ? 'true' : 'false',
+      justify: s[key] ? 'flex-end' : 'flex-start',
+      track: s[key] ? 'var(--accent)' : 'var(--line)',
+      toggle: () => this.setState({ [key]: !s[key] })
+    });
+    return {
+      theme: dark ? 'dark' : '',
+      looks: ['Hell', 'Dunkel', 'System'].map((label) => {
+        const on = s.look === label;
+        return { label, sel: on ? 'true' : 'false', bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)', pick: () => this.setState({ look: label }) };
+      }),
+      switches: [
+        sw('learn', 'Aus meinen Coding-Läufen lernen', 'Nur Läufe mit grünen Tests, nie private Repos'),
+        sw('local', 'On-Device-Modell laden', '1,6 GB · offline und privat, braucht WebGPU')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

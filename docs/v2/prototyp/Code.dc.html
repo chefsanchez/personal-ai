@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Code-Agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--bg:#FAFAF8;--surface:#FFFFFF;--text:#1C1C1E;--muted:#6E6E73;--line:#E8E8E4;--accent:#5B5BD6;--soft:#EEEEFB;--on:#FFFFFF;--ok:#18794A;--okbg:#E6F4EC;--bad:#B42318;--badbg:#FCEBEA;--code:#F3F3EF;--glass:rgba(250,250,248,.86)}
+.app.dark{--bg:#0E0E10;--surface:#1A1A1D;--text:#F2F2F2;--muted:#9A9AA0;--line:#2A2A2E;--accent:#7C7CF0;--soft:#23233F;--on:#0E0E10;--ok:#4CC38A;--okbg:#14301F;--bad:#FF8A80;--badbg:#3A1714;--code:#141417;--glass:rgba(14,14,16,.86)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.app *{box-sizing:border-box}
+.mono{font-family:'SF Mono',ui-monospace,Menlo,'Roboto Mono',monospace}
+</style>
+</helmet>
+<div class="app {{theme}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', system-ui, sans-serif; overflow: hidden; position: relative">
+  <header style="padding: 44px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); background: var(--glass)">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700">todo-app</h1>
+        <span class="mono" style="font-size: 12px; color: var(--muted)">github · agent/tests-erweitern</span>
+      </div>
+      <button style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); font-size: 13px; font-weight: 600">Stopp</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="height: 6px; border-radius: 3px; background: var(--line); overflow: hidden"><span style="display: block; height: 6px; width: {{progress}}; background: var(--accent)"></span></span>
+      <span style="font-size: 13px; color: var(--muted)">{{status}}</span>
+    </div>
+    <div style="display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--line)" role="tablist" aria-label="Ansicht">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="flex: 1; min-height: 32px; border-radius: 9px; font-size: 13px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <sc-if value="{{isDiff}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span class="mono" style="font-size: 13px; color: var(--muted)">src/store.ts · 2 Änderungen</span>
+        <sc-for list="{{hunks}}" as="h" hint-placeholder-count="2">
+          <div style="border-radius: 12px; border: 1px solid var(--line); background: var(--surface); overflow: hidden">
+            <div style="padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center"><span>{{h.title}}</span><span style="font-size: 12px; font-weight: 600; color: {{h.stateColor}}">{{h.stateLabel}}</span></div>
+            <pre class="mono" style="margin: 0; font-size: 12px; line-height: 19px; overflow-x: auto; background: var(--code)"><span style="display: block; padding: 0 12px; background: var(--badbg); color: var(--bad)">{{h.minus}}</span><span style="display: block; padding: 0 12px; background: var(--okbg); color: var(--ok)">{{h.plus}}</span></pre>
+            <sc-if value="{{h.open}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 8px; padding: 10px 12px">
+                <button onClick="{{h.accept}}" style="flex: 1; min-height: 40px; border-radius: 20px; background: var(--accent); color: var(--on); font-size: 14px; font-weight: 600">Annehmen</button>
+                <button onClick="{{h.reject}}" style="flex: 1; min-height: 40px; border-radius: 20px; border: 1px solid var(--line); font-size: 14px; font-weight: 600">Ablehnen</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isTests}}" hint-placeholder-val="{{ false }}">
+      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--line); background: var(--surface)">
+        <sc-for list="{{tests}}" as="t" hint-placeholder-count="6">
+          <li class="mono" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 12.5px"><span style="width: 18px; font-weight: 700; color: {{t.color}}" aria-label="{{t.state}}">{{t.mark}}</span><span style="flex: 1">{{t.name}}</span><span style="color: var(--muted)">{{t.ms}}</span></li>
+        </sc-for>
+      </ul>
+    </sc-if>
+
+    <sc-if value="{{isFiles}}" hint-placeholder-val="{{ false }}">
+      <ul class="mono" style="list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column">
+        <sc-for list="{{files}}" as="f" hint-placeholder-count="7">
+          <li style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding-left: {{f.indent}}; border-bottom: 1px solid var(--line)"><span style="color: var(--muted)">{{f.icon}}</span><span style="flex: 1">{{f.name}}</span><span style="font-size: 11px; color: var(--accent)">{{f.mark}}</span></li>
+        </sc-for>
+      </ul>
+    </sc-if>
+
+    <sc-if value="{{isPreview}}" hint-placeholder-val="{{ false }}">
+      <div style="border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: #FFFFFF; color: #1C1C1E">
+        <div style="padding: 8px 12px; font-size: 12px; color: #6E6E73; border-bottom: 1px solid #E8E8E4">Vorschau · isoliert · live neu geladen</div>
+        <div style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <strong style="font-size: 20px">Meine Aufgaben</strong>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 15px"><input type="checkbox" checked> Tests schreiben</label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 15px"><input type="checkbox"> Filter nach Datum</label>
+          <label style="display: flex; align-items: center; gap: 10px; font-size: 15px"><input type="checkbox"> Dunkler Modus</label>
+        </div>
+      </div>
+      <span style="font-size: 13px; color: var(--muted)">Konsole: keine Fehler. Fehler würden automatisch an den Agenten gehen.</span>
+    </sc-if>
+
+    <sc-if value="{{isLog}}" hint-placeholder-val="{{ false }}">
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+          <li style="display: flex; gap: 10px; font-size: 14px; line-height: 20px"><span class="mono" style="flex: none; width: 26px; color: var(--muted); font-size: 12px; padding-top: 1px">{{l.n}}</span><span style="flex: 1">{{l.text}}</span></li>
+        </sc-for>
+      </ol>
+    </sc-if>
+  </main>
+
+  <div style="padding: 10px 16px; display: flex; gap: 8px; border-top: 1px solid var(--line); background: var(--glass)">
+    <button style="flex: 1; min-height: 44px; border-radius: 22px; border: 1px solid var(--line); font-size: 15px; font-weight: 600">Lehrer fragen</button>
+    <button style="flex: 1; min-height: 44px; border-radius: 22px; background: {{prBg}}; color: {{prFg}}; font-size: 15px; font-weight: 600">{{prLabel}}</button>
+  </div>
+  <nav style="display: flex; justify-content: space-around; padding: 6px 4px 22px; background: var(--glass)" aria-label="Hauptnavigation">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg>Heute</a>
+    <a href="Chat.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>Chats</a>
+    <a href="Code.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--accent); font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</a>
+    <a href="Model.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg>Modell</a>
+    <a href="Me.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; min-height: 44px; font-size: 11px; color: var(--muted)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Ich</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'Diff', h0: 'open', h1: 'open' };
+  }
+  renderVals() {
+    const s = this.state;
+    const names = ['Agent', 'Dateien', 'Diff', 'Vorschau', 'Tests'];
+    const accepted = (s.h0 === 'yes') + (s.h1 === 'yes');
+    const done = s.h0 !== 'open' && s.h1 !== 'open';
+    const green = 12 + accepted;
+    const hunkDefs = [
+      { title: 'toggle(): leere IDs abfangen', minus: '- todos[id].done = !todos[id].done', plus: '+ if (!todos[id]) throw new Error("unknown id")\n+ todos[id].done = !todos[id].done' },
+      { title: 'filterByDate(): Zeitzone beachten', minus: '- return d.getDate() === day', plus: '+ return toZoned(d, tz).day === day' }
+    ];
+    const hunks = hunkDefs.map((h, i) => {
+      const st = s['h' + i];
+      return {
+        ...h,
+        open: st === 'open',
+        stateLabel: st === 'yes' ? 'Angenommen' : st === 'no' ? 'Abgelehnt' : 'Offen',
+        stateColor: st === 'yes' ? 'var(--ok)' : st === 'no' ? 'var(--bad)' : 'var(--muted)',
+        accept: () => this.setState({ ['h' + i]: 'yes' }),
+        reject: () => this.setState({ ['h' + i]: 'no' })
+      };
+    });
+    return {
+      theme: this.props.dark ? 'dark' : '',
+      progress: done ? '100%' : '28%',
+      status: done ? 'Fertig · ' + green + ' von 14 Tests grün · bereit für einen PR' : 'Schritt 7 von 25 · ' + green + ' von 14 Tests grün',
+      tabs: names.map((label) => {
+        const on = s.tab === label;
+        return { label, sel: on ? 'true' : 'false', bg: on ? 'var(--surface)' : 'transparent', fg: on ? 'var(--text)' : 'var(--muted)', pick: () => this.setState({ tab: label }) };
+      }),
+      isDiff: s.tab === 'Diff', isTests: s.tab === 'Tests', isFiles: s.tab === 'Dateien', isPreview: s.tab === 'Vorschau', isLog: s.tab === 'Agent',
+      hunks,
+      prLabel: done ? 'PR erstellen' : 'Änderungen prüfen',
+      prBg: done ? 'var(--accent)' : 'var(--line)',
+      prFg: done ? 'var(--on)' : 'var(--muted)',
+      tests: [
+        { name: 'adds a todo', ms: '3 ms', ok: true }, { name: 'toggles done', ms: '2 ms', ok: true },
+        { name: 'rejects unknown id', ms: '4 ms', ok: s.h0 === 'yes' }, { name: 'filters by date in Berlin', ms: '6 ms', ok: s.h1 === 'yes' },
+        { name: 'persists to storage', ms: '5 ms', ok: true }, { name: 'renders empty state', ms: '8 ms', ok: true }
+      ].map((t) => ({ ...t, mark: t.ok ? '✓' : '✗', state: t.ok ? 'bestanden' : 'fehlgeschlagen', color: t.ok ? 'var(--ok)' : 'var(--bad)' })),
+      files: [
+        { name: 'src', icon: '▾', indent: '0px', mark: '' }, { name: 'store.ts', icon: '·', indent: '20px', mark: 'geändert' },
+        { name: 'view.tsx', icon: '·', indent: '20px', mark: '' }, { name: 'date.ts', icon: '·', indent: '20px', mark: 'neu' },
+        { name: 'test', icon: '▾', indent: '0px', mark: '' }, { name: 'store.test.ts', icon: '·', indent: '20px', mark: 'geändert' },
+        { name: 'package.json', icon: '·', indent: '0px', mark: '' }
+      ],
+      log: [
+        { n: '1', text: 'Plan: Lücken in den Tests finden, dann Fehler beheben.' },
+        { n: '2', text: 'Code-Karte gelesen: store.ts hängt an date.ts und view.tsx.' },
+        { n: '3', text: '2 neue Tests geschrieben: unbekannte ID, Zeitzone Berlin.' },
+        { n: '4', text: 'Tests laufen lassen: 12 grün, 2 rot.' },
+        { n: '5', text: '3 Lösungskandidaten erzeugt, Tests wählen Kandidat B.' },
+        { n: '6', text: 'Typprüfung und Lint: sauber.' },
+        { n: '7', text: 'Warte auf deine Freigabe der Änderungen.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
