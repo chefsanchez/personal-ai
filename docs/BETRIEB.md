@@ -10,7 +10,7 @@
 
 ## Ausliefern über Cloudflare (Workers Builds) – der gewählte Weg
 
-Der Worker „personal-ai“ ist im Cloudflare-Dashboard mit diesem GitHub-Repo verbunden. Jeder Push auf `main` geht damit automatisch live; Pushes auf andere Branches laden nur eine Vorschau-Version hoch, die nicht live geht.
+Der Worker „personal-ai“ ist im Cloudflare-Dashboard mit diesem GitHub-Repo verbunden. Jeder Push auf `main` geht damit automatisch live; Pushes auf andere Branches werden nur gebaut und geprüft; dabei wird nichts hochgeladen.
 
 Einmalig im Dashboard einrichten:
 
@@ -22,7 +22,7 @@ Einmalig im Dashboard einrichten:
 3. **Build-Einstellungen:** Workers & Pages → personal-ai → Settings → Builds:
    - Build command: `npm run build` (Cloudflare installiert die Pakete vorher selbst mit `npm clean-install`)
    - Deploy command: `npm run deploy:cloudflare` (wendet neue Migrationen an und liefert dann aus)
-   - Non-production branch deploy command: `npx wrangler versions upload`
+   - Non-production branch deploy command: `npx wrangler deploy --dry-run` (baut und prüft Branches vollständig, lädt aber nichts hoch; `versions upload` scheitert, solange neue Durable Objects noch nicht ausgeliefert sind)
    - Root directory: leer lassen
    - Die Node-Version (24, mit npm 11) kommt aus der Datei `.node-version`.
 
